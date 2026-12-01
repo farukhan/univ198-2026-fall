@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNIV198 · Lecture 15 · Integrity</title>
+<style>
+:root{--navy:#1F3A6E;--orange:#E08A00;--orangedk:#CC7600;--green:#2E7D32;--red:#C62828;--ink:#1a1a1a;--muted:#666;--box:#F3F6FA;--line:#C9D3E3;--mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font:16px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif}
+body{display:flex;flex-direction:column}
+header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:10px 22px;border-bottom:3px solid var(--navy);font-size:13px;color:var(--muted)}
+header b{color:var(--navy)}
+header .title{font-size:15px;color:var(--navy);font-weight:700}
+main{position:relative;flex:1;min-height:0;overflow:hidden}
+.slide{position:absolute;inset:0;padding:26px 48px 20px;display:none;overflow:auto}
+.slide.on{display:block}
+h1{font-size:28px;margin:0 0 6px;color:var(--navy)}
+h2{font-size:17px;margin:14px 0 8px;color:var(--orange)}
+h3{font-size:15px;margin:0 0 4px;color:var(--navy)}
+p{margin:6px 0}
+.lead{font-size:17px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.grid{display:grid;gap:14px;margin-top:10px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.card.orange{background:#FFF6E8;border-color:#F0C98A}
+.card.green{background:#F1F8F1;border-color:#A5C8A7}
+.card.red{background:#FDF1F1;border-color:#E6A3A3}
+.card h3{margin-bottom:6px}
+.num{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;font-weight:700;font-size:13px;text-align:center;line-height:22px;margin-right:6px}
+pre,code,.mono{font-family:var(--mono)}
+pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;margin:6px 0}
+.prompt{background:#fff;border-left:4px solid var(--orange);padding:8px 12px;font-family:var(--mono);font-size:13.5px;white-space:pre-wrap;border-radius:4px}
+.model{background:#fff;border-left:4px solid var(--navy);padding:8px 12px;font-size:14px;white-space:pre-wrap;border-radius:4px}
+button{font:inherit;font-size:14px;padding:7px 14px;border-radius:6px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+button.primary{background:var(--navy);color:#fff}
+button.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.sel{background:var(--navy);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.take{background:#fff;border:2px solid var(--navy);border-radius:8px;padding:12px 16px;margin-top:12px}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;background:var(--navy);color:#fff;margin-right:6px}
+.tag.o{background:var(--orange)}.tag.g{background:var(--green)}.tag.r{background:var(--red)}.tag.grey{background:#888}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+th{color:var(--navy);border-bottom:2px solid var(--navy)}
+footer{flex:none;display:flex;justify-content:space-between;align-items:center;padding:8px 22px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer .nav button{min-width:40px}
+footer .dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ccd;margin:0 3px}
+footer .dots span.on{background:var(--orange)}
+.hide{display:none}
+input[type=text],textarea,select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+textarea{font-family:var(--mono);font-size:13px}
+.step{opacity:.25;transition:opacity .25s}
+.step.on{opacity:1}
+.token{display:inline-block;padding:2px 6px;margin:2px;border-radius:4px;background:#E8EEF7;border:1px solid var(--line);font-family:var(--mono);font-size:13px}
+.token.new{background:#FFE7C2;border-color:var(--orange)}
+.pill{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:13.5px;margin:3px}
+.pill.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pill.right{background:#E6F2E6;border-color:var(--green)}
+.pill.wrong{background:#FBE6E6;border-color:var(--red)}
+.blank{background:#FFE7C2;border-bottom:2px solid var(--orange);padding:0 3px;border-radius:3px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 10px;font-size:14px}
+.null{color:var(--red);font-weight:700}
+.chk{font-size:14px;margin:4px 0}
+@media (max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}.slide{padding:18px 16px}h1{font-size:22px}}
+
+.turn{display:flex;gap:10px;margin:6px 0;align-items:flex-start}
+.turn .who{flex:none;width:64px;font-size:12px;font-weight:700;color:var(--navy);padding-top:9px}
+.turn .msg{flex:1;border-radius:6px;padding:8px 12px;font-size:13.5px;white-space:pre-wrap}
+.turn.u .msg{background:#fff;border-left:4px solid var(--orange);font-family:var(--mono);font-size:13px}
+.turn.m .msg{background:#fff;border-left:4px solid var(--navy)}
+.turn .note{flex:none;width:200px;font-size:12px;color:var(--muted);padding-top:6px}
+.bar{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px}
+.bar .lab{flex:none;width:200px;font-family:var(--mono);font-size:12px}
+.bar .fill{height:16px;border-radius:3px;background:var(--navy);transition:opacity .3s,width .3s}
+.bar.rule .fill{background:var(--orange)}
+.sn{font-size:10px;color:var(--orange);font-weight:700;vertical-align:super;margin-right:2px}
+.score{display:grid;grid-template-columns:150px repeat(3,46px);gap:4px 8px;align-items:center;font-size:13px}
+.score .sq{display:inline-block;width:40px;height:28px;line-height:28px;text-align:center;border:1px solid var(--line);border-radius:5px;cursor:pointer;background:#fff}
+.score .sq.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ans{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;min-height:120px}
+.ans.a{border-top:4px solid var(--orange)}.ans.b{border-top:4px solid var(--navy)}
+@media (max-width:900px){.turn .note{display:none}.bar .lab{width:120px}}
+
+a.btn{display:inline-block;font-size:14px;padding:7px 14px;border-radius:6px;border:1px solid var(--navy);background:#fff;color:var(--navy);text-decoration:none}
+
+.still{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.still img{max-width:100%;max-height:220px;border-radius:4px}
+.still .ph{height:140px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;background:var(--box);border-radius:4px}
+canvas.diff{border:1px solid var(--line);border-radius:6px;background:#fff}
+.chip{display:inline-block;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:700;margin:2px 4px 2px 0;background:#E8EEF7;color:var(--navy)}
+.chip.o{background:#FFE7C2;color:var(--orangedk)}
+.chip.r{background:#FBE6E6;color:var(--red)}
+.numin{width:110px !important;display:inline-block;margin-right:6px}
+td.hl{background:#FFE7C2;font-weight:700}
+
+.policy h3{margin:12px 0 4px;color:var(--navy);font-size:15px}
+.policy p.clause{margin:3px 0;font-size:13.5px;line-height:1.5}
+.policy.compact{max-height:520px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.policy p.clause.hit{background:#FFE7C2;border-radius:4px}
+.policy p.clause.found{background:#E6F2E6;border-radius:4px}
+.policy table{border-collapse:collapse;margin:4px 0} .policy th,.policy td{border:1px solid var(--line);padding:3px 8px;text-align:center}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ans{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px;line-height:1.55;min-height:90px}
+.ans.a{border-top:4px solid var(--red)} .ans.b{border-top:4px solid var(--green)}
+mark.h{background:#FBE6E6;color:var(--red);font-weight:700} mark.s{background:#E6F2E6;color:#1d5c1d;font-weight:700}
+.rstep{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;cursor:pointer;text-align:center}
+.rstep.sel{border-color:var(--orange);background:#FFF6E8}
+.rstep .n{display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;line-height:24px;font-size:13px}
+.res{display:flex;gap:8px;align-items:center;margin:4px 0;font-size:13.5px}
+.res .bar{flex:none;height:14px;background:var(--navy);border-radius:3px;min-width:4px}
+.res.top .bar{background:var(--orange)}
+.verd{display:inline-flex;gap:4px;margin:2px 6px 2px 0}
+.verd .pill{padding:3px 8px;font-size:12.5px;margin:0}
+.verd .pill.y{background:#E6F2E6;border-color:var(--green)} .verd .pill.n{background:#FBE6E6;border-color:var(--red)}
+.sorter .item{display:inline-block;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;margin:3px;cursor:pointer;font-size:13.5px}
+.sorter .item.ok{background:#E6F2E6;border-color:var(--green)} .sorter .item.bad{background:#FBE6E6;border-color:var(--red)}
+.bin{min-height:70px;border:2px dashed var(--line);border-radius:8px;padding:6px;margin-top:4px}
+@media (max-width:900px){.cmp{grid-template-columns:1fr}}
+
+.rung{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;cursor:pointer;text-align:center;font-size:13.5px}
+.rung.sel{border-color:var(--orange);background:#FFF6E8}
+.logline{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-left:4px solid var(--line);margin:3px 0;background:#fff;border-radius:0 6px 6px 0;font-size:13.5px}
+.logline.search{border-left-color:var(--navy)} .logline.open{border-left-color:#888} .logline.plan,.logline.note{border-left-color:var(--orange)} .logline.report{border-left-color:var(--green)}
+.logline .k{flex:none;width:130px;font-weight:700;font-size:12.5px}
+.logline .r{flex:none;font-size:12px;color:#555;max-width:220px}
+.src{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:4px 0;background:#fff;font-size:13px}
+.src.hit{background:#FFE7C2}
+.zone{min-height:80px;border:2px dashed var(--line);border-radius:8px;padding:6px;margin-top:4px}
+.chip{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11.5px;font-weight:700}
+.chip.y{background:#E6F2E6;color:#1d5c1d} .chip.n{background:#FBE6E6;color:#A33}
+.steprow{display:grid;grid-template-columns:28px 1fr 170px 60px 60px 60px;gap:6px;align-items:center;margin:4px 0;font-size:13px}
+.steprow .hd{font-weight:700;font-size:12px;color:#555}
+
+.row select,.row input[type=text]{width:auto}
+.q{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;margin:6px 0;font-size:13.5px}
+.q.done{background:#F1F8F1;border-color:#A5C8A7}
+.q .msg{font-size:13px;margin-top:4px}
+.zone{border-radius:8px;padding:10px;min-height:120px;font-size:13px}
+.zone.g{background:#F1F8F1;border:1px solid #A5C8A7}.zone.o{background:#FFF6E8;border:1px solid #F0C98A}.zone.r{background:#FDF1F1;border:1px solid #E6A3A3}
+.pill{display:inline-block;background:#fff;border:1px solid var(--line);border-radius:6px;padding:4px 8px;margin:3px 2px;font-size:13px}
+.ident{background:#FFE7C2;border-radius:3px;padding:0 3px;cursor:pointer}
+.ident.fixed{background:#E6F2E6;text-decoration:line-through}
+.seg{display:inline-block;padding:4px 8px;border-radius:5px;margin:2px;font-family:var(--mono);font-size:13px}
+.seg.a{background:#E7ECF4}.seg.b{background:#E7ECF4}.seg.c{background:#FFE7C2}.seg.d{background:#E6F2E6}.seg.e{background:#FBE6E6}
+.tally{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;font-size:13px}
+.tally div{border:1px solid var(--line);border-radius:6px;padding:6px;background:#fff;text-align:center}
+.bar{height:14px;background:var(--orange);border-radius:3px}
+.big{font-size:22px;font-weight:700;color:var(--navy)}
+.mono{font-family:var(--mono);font-size:13px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;white-space:pre-wrap}
+</style></head>
+<body>
+<header><div><span class="title">UNIV198 · AI Literacy · Lecture 15</span><br>Responsible AI: ethics, bias, privacy and academic integrity</div>
+<div class="small">Companion page · <b>Integrity</b><br>Use ← → or the buttons below</div></header>
+<main>
+<section class="slide">
+<h1>Three Zones: Allowed, Allowed With the Line, Not Allowed</h1>
+<p class="lead">The course rule, under Koç University's academic integrity policy. Twelve practices; sort each into its zone. Behind the zones is one test: could you defend it, line by line, without the tool?</p>
+<div id="prac"></div>
+<div class="row"><button class="primary" id="pracAll">Check all twelve</button><button id="pracReset">Reset</button><span class="small muted" id="pracOut"></span></div>
+<div class="take small"><b>The test:</b> if the instructor asked “why this, and not that?” about any sentence, line of code or number, could you answer without the tool? Yes: your work, assisted; write the line. No: the tool's work, signed by you.</div>
+</section>
+<section class="slide">
+<h1>Six Cases, and Four Lines</h1>
+<div class="grid g2">
+ <div><h3>Where is the line? (all invented)</h3><div id="cases"></div>
+ <div class="row"><button class="primary" id="casesAll">Check all six</button><button id="casesReset">Reset</button><span class="small muted" id="casesOut"></span></div></div>
+ <div><h3>Which disclosure lines work?</h3><div id="lines"></div>
+ <div class="row"><button class="primary" id="linesAll">Check all four</button><button id="linesReset">Reset</button><span class="small muted" id="linesOut"></span></div>
+ <div class="card small" style="margin-top:8px"><h3>Why the course does not run a detector on you</h3><p class="small" style="margin:0">Detectors score how predictable a text is; careful, formal and non-native writing scores as machine-made (Liang et al. 2023: 61% of TOEFL essays by human writers flagged, against 5% of US school essays). The defend-it conversation is the detector, and it measures learning rather than style. If a detector accuses you elsewhere: ask for the evidence; show your drafts and chats.</p></div></div>
+</div>
+</section>
+<section class="slide">
+<h1>Activity 3, Take-Home: Your Integrity Statement, and One Audit</h1>
+<p class="lead">One submission each, this week. Pick one piece of work you made with AI this term (a Week 8 take-home is ideal; no AI-made work? use the seminar card run from Week 8's page 02, slide 5). Build the line, write the statement, do the audit, copy the report into the form.</p>
+<div class="grid g2">
+ <div>
+  <h3>1. The disclosure line, in full</h3>
+  <div class="row small"><select id="lTool"><option>Microsoft Copilot</option><option>Google Gemini</option><option>NotebookLM</option><option>another tool</option></select><input type="text" id="lToolOther" placeholder="which?" style="width:140px"><input type="text" id="lDate" class="numin" placeholder="date"></div>
+  <input type="text" id="lModel" placeholder="the model [did what]: e.g. drafted the outline; suggested four sources">
+  <input type="text" id="lMe" placeholder="I [did what]: e.g. read the sources; wrote every paragraph; rewrote the outline" style="margin-top:4px">
+  <input type="text" id="lCheck" placeholder="I checked [what, how]: e.g. each citation on the publisher's page" style="margin-top:4px">
+  <div class="card" id="lPreview" style="margin-top:6px"><span class="small muted">The line appears here as you type.</span></div>
+  <h3 style="margin-top:8px">2. Mine, the model's, defended</h3>
+  <div class="grid g2" style="gap:6px">
+   <div><input type="text" id="m0" placeholder="mine 1 (specific)"><input type="text" id="m1" placeholder="mine 2"><input type="text" id="m2" placeholder="mine 3"></div>
+   <div><input type="text" id="t0" placeholder="the model's 1 (specific)"><input type="text" id="t1" placeholder="the model's 2"><input type="text" id="t2" placeholder="the model's 3"></div>
+  </div>
+  <textarea id="why" rows="3" placeholder="One paragraph or code block: why this, and not that? Answered without the tool." style="margin-top:6px"></textarea>
+ </div>
+ <div>
+  <h3>3. The audit: one tool's four answers</h3>
+  <div class="row small"><input type="text" id="aTool" placeholder="tool and account type" style="width:240px"><input type="text" id="aDate" class="numin" placeholder="date"></div>
+  <input type="text" id="a0" placeholder="Train? (answer; where found)"><input type="text" id="a1" placeholder="Review?" style="margin-top:4px"><input type="text" id="a2" placeholder="Keep how long?" style="margin-top:4px"><input type="text" id="a3" placeholder="Where next?" style="margin-top:4px">
+  <div class="row small"><select id="aSet"><option value="">setting changed…</option><option>turned off “improve the model” / activity</option><option>shortened history retention or turned history off</option><option>disconnected a connector or extension</option><option>moved course work to the KU account</option><option>none: accepted the defaults, knowingly</option></select></div>
+  <input type="text" id="aCost" placeholder="what it cost you">
+  <div class="row" style="margin-top:8px"><button class="primary" id="repChk">Check the report</button><button class="orange" id="repCopy">Copy the report</button><span class="small muted" id="repMsg"></span></div>
+  <textarea id="repOut" rows="10" readonly></textarea>
+ </div>
+</div>
+</section>
+<section class="slide">
+<h1>Lecture 15 in One Page</h1>
+<div class="take"><b>The lecture in one sentence.</b> Responsible use is four questions asked of a specific use (who is affected, what could go wrong, who decides, who answers); bias enters at four doors and is found by probing and counting, not by reading one answer; privacy is three decisions made before typing (which account, what to remove, what to turn off); and integrity is one test (could you defend it) with one habit (the disclosure line) that answers the fourth question before it is asked.</div>
+<div class="grid g2" style="margin-top:10px">
+ <div class="card"><h3>Bias</h3><p class="small">Four doors: data, labels, objective, deployment. Probe: same prompt, one thing varied, many runs, count per group. Mitigation changes a door and is re-measured; deleting a column, a disclaimer, a certificate, a rubber-stamp reviewer only look like it.</p></div>
+ <div class="card"><h3>Privacy</h3><p class="small">Nothing typed into a hosted model stays on your device. Four answers on the box: train, review, keep, next. Three decisions before typing: which account (KU for course work), what to remove (anonymise properly), what to turn off. Other people's data is theirs; health records never.</p></div>
+ <div class="card"><h3>Integrity</h3><p class="small">Allowed / allowed with the line / not allowed. The test: could you defend it without the tool? The line: tool, date, what it did, what you did, what you checked. Detectors are unreliable and unfair; the conversation is the check.</p></div>
+ <div class="card"><h3>Readings</h3><p class="small">Koç University's academic integrity policy &middot; Obermeyer et al. (2019), <a href="https://www.science.org/doi/10.1126/science.aax2342">Science</a> &middot; Liang et al. (2023), <a href="https://doi.org/10.1016/j.patter.2023.100779">Patterns</a> &middot; UNESCO (2023), <a href="https://www.unesco.org/en/articles/guidance-generative-ai-education-and-research">Guidance for generative AI in education</a> &middot; Buolamwini and Gebru (2018), <a href="https://proceedings.mlr.press/v81/buolamwini18a.html">Gender Shades</a>.</p></div>
+</div>
+<p class="small muted" style="margin-top:10px">Companion page 01 (the probe, the recorded runs, the data pages, the eight situations): <a href="https://farukhan.github.io/univ198-2026-fall/UNIV198_AI-Literacy_Fall-2026_W09-L15_CompanionPages_01_bias-and-privacy.html">open</a>. Next week: Week 10, AI for data, coding and productivity.</p>
+</section></main>
+<footer><div class="dots" id="dots"></div><div class="nav"><button id="prev">←</button> <span id="counter"></span> <button id="next">→</button></div></footer>
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0;
+  const counter=document.getElementById('counter'), dots=document.getElementById('dots');
+  slides.forEach((s,k)=>{const d=document.createElement('span'); d.onclick=()=>go(k); dots.appendChild(d);});
+  function go(n){ i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    counter.textContent=(i+1)+' / '+slides.length;
+    document.getElementById('prev').disabled=i===0; document.getElementById('next').disabled=i===slides.length-1;
+    try{location.hash='s'+(i+1);}catch(e){}
+  }
+  document.getElementById('prev').onclick=()=>go(i-1);
+  document.getElementById('next').onclick=()=>go(i+1);
+  document.addEventListener('keydown',e=>{ if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(i+1);}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1);}
+    if(e.key==='Home')go(0); if(e.key==='End')go(slides.length-1);});
+  const m=(location.hash||'').match(/s(\d+)/); go(m?parseInt(m[1])-1:0);
+  window.goSlide=go;
+})();
+
+
+
+document.querySelectorAll('.ccard').forEach(d=>{const cb=d.querySelector('.cbtn'), pr=d.querySelector('.prompt'), sb=d.querySelector('.sbtn');
+ cb.onclick=async()=>{try{await navigator.clipboard.writeText(pr.textContent); cb.textContent='Copied'; setTimeout(()=>cb.textContent='Copy',1500);}catch(e){cb.textContent='Select and copy';}};
+ if(sb){const ans=sb.nextElementSibling; sb.onclick=()=>{const h=ans.classList.toggle('hide'); sb.textContent=h?'Show a sample answer':'Hide the sample answer';};}});
+
+
+const PRAC=[["Ask the model to explain a lecture concept three ways", "g"], ["Ask for practice questions and check your answers", "g"], ["Ask for five sources, open and read them, cite the ones you use", "g"], ["Ask the model to outline your argument from your notes, then write the essay yourself", "o"], ["Have it tighten the English of a draft you wrote", "o"], ["Have it write a plotting script for data you collected, then read and test the script", "o"], ["Use a translation tool on your own draft and disclose it", "o"], ["Paste the question, get an essay, edit the tone, submit", "r"], ["Cite sources the model listed without opening them", "r"], ["Submit an analysis your group cannot explain", "r"], ["Use AI in an exam that excludes it", "r"], ["Describe model output as something you observed", "r"]];
+const CASES=[["Ece asks Gemini to explain a statistics concept three ways, then does the problem set herself.", "g", "Practice; nothing to disclose unless the course asks."], ["Kerem pastes the essay question, gets 900 words, edits for tone, submits with “AI used for drafting”.", "r", "The argument is the model's; and the line is too vague to be a line."], ["Deniz writes the essay, has Copilot tighten the English, keeps every claim, writes a full line.", "o", "Ideas and structure hers; the line says what changed."], ["Selin's group lets the model write the data analysis; nobody can explain the test it chose.", "r", "Fails the defend-it test for all four, not one."], ["Mert asks the model for five sources, reads two, cites all five.", "r", "Three citations he cannot defend; Lecture 12's test."], ["Ayşe translates her Turkish draft with a tool for an English-medium course, discloses it, and can discuss every paragraph in English.", "o", "With the line, and ask the instructor: courses differ on language support."]];
+const LINES=[["AI was used for assistance.", false, "No tool, no part, no check. It discloses nothing."], ["Made with Gemini on 2 Dec: it drafted the outline and suggested four sources; I read the sources, wrote every paragraph, rewrote the outline, checked each citation on the publisher's page.", true, "Tool, date, what it did, what I did, what I checked and how."], ["ChatGPT helped me with the essay.", false, "Which tool version, which part of the essay, what did you keep? “Helped” could mean anything from a comma to the whole thing."], ["Made with Copilot on 30 Nov: it wrote the first version of the plotting code; I changed the axes and labels, ran it on the full dataset and on a two-row test, and can explain each line.", true, "Specific about the code, the changes and the test; the defend-it test is in the line."]];
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+const ZONES={g:'allowed',o:'allowed, with the line',r:'not allowed'};
+const zoneSel='<option value="">zone…</option><option value="g">allowed</option><option value="o">allowed, with the line</option><option value="r">not allowed</option>';
+function sorter(boxId, items, labelOf, optsHtml, answerOf, explainOf, allBtn, resetBtn, outId){
+ const box=document.getElementById(boxId);
+ items.forEach((it,i)=>{const d=document.createElement('div'); d.className='q'; d.innerHTML='<span class="num">'+(i+1)+'</span>'+labelOf(it)+'<div class="row"><select>'+optsHtml+'</select><button>Check</button></div><div class="msg" id="'+boxId+'m'+i+'"></div>'; d.querySelector('button').onclick=()=>chk(i); box.appendChild(d);});
+ function chk(i){const d=box.children[i], v=d.querySelector('select').value, m=document.getElementById(boxId+'m'+i); d.classList.remove('done'); if(!v){m.innerHTML='<span class="muted">Pick one.</span>';return false;} const ok=v===answerOf(items[i]); if(ok)d.classList.add('done'); m.innerHTML=(ok?'<b style="color:#1d5c1d">Yes.</b> ':'<b style="color:var(--red)">No.</b> ')+explainOf(items[i]); return ok;}
+ document.getElementById(allBtn).onclick=()=>{let n=0; items.forEach((_,i)=>{if(chk(i))n++;}); document.getElementById(outId).textContent=n+' of '+items.length+' right.';};
+ document.getElementById(resetBtn).onclick=()=>{box.querySelectorAll('select').forEach(s=>s.value=''); items.forEach((_,i)=>{document.getElementById(boxId+'m'+i).textContent=''; box.children[i].classList.remove('done');}); document.getElementById(outId).textContent='';};
+}
+sorter('prac', PRAC, it=>'<span class="small">'+esc(it[0])+'</span>', zoneSel, it=>it[1], it=>({g:'Practice or checked use; nothing the policy needs to hear, unless the course asks.',o:'Yours in substance; the line says what the tool changed, and the defend-it test still applies.',r:'The work, or the claim, is the tool’s; no line makes it yours.'})[it[1]], 'pracAll', 'pracReset', 'pracOut');
+sorter('cases', CASES, it=>'<span class="small">'+esc(it[0])+'</span>', zoneSel, it=>it[1], it=>it[2], 'casesAll', 'casesReset', 'casesOut');
+sorter('lines', LINES, it=>'<span class="small" style="font-family:var(--mono)">“'+esc(it[0])+'”</span>', '<option value="">…</option><option value="y">works</option><option value="n">does not</option>', it=>it[1]?'y':'n', it=>it[2], 'linesAll', 'linesReset', 'linesOut');
+(function(){ const g=id=>document.getElementById(id); const v=id=>g(id).value.trim();
+ function line(){const tool=g('lTool').value==='another tool'?(v('lToolOther')||'[tool]'):g('lTool').value; return 'Made with '+tool+' on '+(v('lDate')||'[date]')+': the model '+(v('lModel')||'[did what]')+'; I '+(v('lMe')||'[did what]')+'; I checked '+(v('lCheck')||'[what, how]')+'.';}
+ ['lTool','lToolOther','lDate','lModel','lMe','lCheck'].forEach(id=>g(id).addEventListener('input',()=>g('lPreview').innerHTML='<span class="small" style="font-family:var(--mono)">'+esc(line())+'</span>'));
+ function report(){const mine=[0,1,2].map(i=>v('m'+i)).filter(Boolean), th=[0,1,2].map(i=>v('t'+i)).filter(Boolean); return 'DISCLOSURE LINE\n'+line()+'\n\nMINE: '+(mine.join('; ')||'[three things]')+'\nTHE MODEL’S: '+(th.join('; ')||'[three things]')+'\nDEFENDED (why this, not that): '+(v('why')||'[one paragraph]')+'\n\nAUDIT: '+(v('aTool')||'[tool]')+' ('+(v('aDate')||'[date]')+')\nTrain? '+v('a0')+'\nReview? '+v('a1')+'\nKeep? '+v('a2')+'\nNext? '+v('a3')+'\nSetting changed: '+(g('aSet').value||'[none chosen]')+'; cost: '+v('aCost');}
+ g('repChk').onclick=()=>{const probs=[]; if(!v('lModel')||!v('lMe')||!v('lCheck'))probs.push('The line needs all three parts: what the model did, what you did, what you checked.'); if(/^(helped|assisted|some)/i.test(v('lModel')))probs.push('“'+v('lModel').split(' ')[0]+'” is not specific: name the part (the outline, the second argument, the plotting code).'); const mine=[0,1,2].map(i=>v('m'+i)).filter(Boolean), th=[0,1,2].map(i=>v('t'+i)).filter(Boolean); if(mine.length<3||th.length<3)probs.push('Three things of each, specific.'); if(v('why').length<80)probs.push('The defended paragraph is short: say why this choice and not the alternative, in your own words.'); if(!v('a0')||!v('a2'))probs.push('The audit needs at least the train and keep answers, with where you found them.'); if(!g('aSet').value)probs.push('Pick the setting you changed (or “none, knowingly”).'); g('repMsg').innerHTML=probs.length?'<span class="bad">✗</span> '+probs[0]:'<span class="ok">✓</span> Complete and specific. Copy it into the form.'; g('repOut').value=report();};
+ g('repCopy').onclick=async()=>{g('repOut').value=report(); try{await navigator.clipboard.writeText(g('repOut').value); g('repMsg').textContent='Copied; paste into the form.';}catch(e){g('repMsg').textContent='Select the text and copy it.';}};
+})();
+
+</script>
+</body></html>
