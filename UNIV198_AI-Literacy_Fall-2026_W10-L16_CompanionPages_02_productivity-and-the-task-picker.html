@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNIV198 · Lecture 16 · Productivity and the Task Picker</title>
+<style>
+:root{--navy:#1F3A6E;--orange:#E08A00;--orangedk:#CC7600;--green:#2E7D32;--red:#C62828;--ink:#1a1a1a;--muted:#666;--box:#F3F6FA;--line:#C9D3E3;--mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font:16px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif}
+body{display:flex;flex-direction:column}
+header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:10px 22px;border-bottom:3px solid var(--navy);font-size:13px;color:var(--muted)}
+header b{color:var(--navy)}
+header .title{font-size:15px;color:var(--navy);font-weight:700}
+main{position:relative;flex:1;min-height:0;overflow:hidden}
+.slide{position:absolute;inset:0;padding:26px 48px 20px;display:none;overflow:auto}
+.slide.on{display:block}
+h1{font-size:28px;margin:0 0 6px;color:var(--navy)}
+h2{font-size:17px;margin:14px 0 8px;color:var(--orange)}
+h3{font-size:15px;margin:0 0 4px;color:var(--navy)}
+p{margin:6px 0}
+.lead{font-size:17px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.grid{display:grid;gap:14px;margin-top:10px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.card.orange{background:#FFF6E8;border-color:#F0C98A}
+.card.green{background:#F1F8F1;border-color:#A5C8A7}
+.card.red{background:#FDF1F1;border-color:#E6A3A3}
+.card h3{margin-bottom:6px}
+.num{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;font-weight:700;font-size:13px;text-align:center;line-height:22px;margin-right:6px}
+pre,code,.mono{font-family:var(--mono)}
+pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;margin:6px 0}
+.prompt{background:#fff;border-left:4px solid var(--orange);padding:8px 12px;font-family:var(--mono);font-size:13.5px;white-space:pre-wrap;border-radius:4px}
+.model{background:#fff;border-left:4px solid var(--navy);padding:8px 12px;font-size:14px;white-space:pre-wrap;border-radius:4px}
+button{font:inherit;font-size:14px;padding:7px 14px;border-radius:6px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+button.primary{background:var(--navy);color:#fff}
+button.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.sel{background:var(--navy);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.take{background:#fff;border:2px solid var(--navy);border-radius:8px;padding:12px 16px;margin-top:12px}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;background:var(--navy);color:#fff;margin-right:6px}
+.tag.o{background:var(--orange)}.tag.g{background:var(--green)}.tag.r{background:var(--red)}.tag.grey{background:#888}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+th{color:var(--navy);border-bottom:2px solid var(--navy)}
+footer{flex:none;display:flex;justify-content:space-between;align-items:center;padding:8px 22px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer .nav button{min-width:40px}
+footer .dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ccd;margin:0 3px}
+footer .dots span.on{background:var(--orange)}
+.hide{display:none}
+input[type=text],textarea,select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+textarea{font-family:var(--mono);font-size:13px}
+.step{opacity:.25;transition:opacity .25s}
+.step.on{opacity:1}
+.token{display:inline-block;padding:2px 6px;margin:2px;border-radius:4px;background:#E8EEF7;border:1px solid var(--line);font-family:var(--mono);font-size:13px}
+.token.new{background:#FFE7C2;border-color:var(--orange)}
+.pill{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:13.5px;margin:3px}
+.pill.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pill.right{background:#E6F2E6;border-color:var(--green)}
+.pill.wrong{background:#FBE6E6;border-color:var(--red)}
+.blank{background:#FFE7C2;border-bottom:2px solid var(--orange);padding:0 3px;border-radius:3px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 10px;font-size:14px}
+.null{color:var(--red);font-weight:700}
+.chk{font-size:14px;margin:4px 0}
+@media (max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}.slide{padding:18px 16px}h1{font-size:22px}}
+
+.turn{display:flex;gap:10px;margin:6px 0;align-items:flex-start}
+.turn .who{flex:none;width:64px;font-size:12px;font-weight:700;color:var(--navy);padding-top:9px}
+.turn .msg{flex:1;border-radius:6px;padding:8px 12px;font-size:13.5px;white-space:pre-wrap}
+.turn.u .msg{background:#fff;border-left:4px solid var(--orange);font-family:var(--mono);font-size:13px}
+.turn.m .msg{background:#fff;border-left:4px solid var(--navy)}
+.turn .note{flex:none;width:200px;font-size:12px;color:var(--muted);padding-top:6px}
+.bar{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px}
+.bar .lab{flex:none;width:200px;font-family:var(--mono);font-size:12px}
+.bar .fill{height:16px;border-radius:3px;background:var(--navy);transition:opacity .3s,width .3s}
+.bar.rule .fill{background:var(--orange)}
+.sn{font-size:10px;color:var(--orange);font-weight:700;vertical-align:super;margin-right:2px}
+.score{display:grid;grid-template-columns:150px repeat(3,46px);gap:4px 8px;align-items:center;font-size:13px}
+.score .sq{display:inline-block;width:40px;height:28px;line-height:28px;text-align:center;border:1px solid var(--line);border-radius:5px;cursor:pointer;background:#fff}
+.score .sq.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ans{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;min-height:120px}
+.ans.a{border-top:4px solid var(--orange)}.ans.b{border-top:4px solid var(--navy)}
+@media (max-width:900px){.turn .note{display:none}.bar .lab{width:120px}}
+
+a.btn{display:inline-block;font-size:14px;padding:7px 14px;border-radius:6px;border:1px solid var(--navy);background:#fff;color:var(--navy);text-decoration:none}
+
+.still{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.still img{max-width:100%;max-height:220px;border-radius:4px}
+.still .ph{height:140px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;background:var(--box);border-radius:4px}
+canvas.diff{border:1px solid var(--line);border-radius:6px;background:#fff}
+.chip{display:inline-block;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:700;margin:2px 4px 2px 0;background:#E8EEF7;color:var(--navy)}
+.chip.o{background:#FFE7C2;color:var(--orangedk)}
+.chip.r{background:#FBE6E6;color:var(--red)}
+.numin{width:110px !important;display:inline-block;margin-right:6px}
+td.hl{background:#FFE7C2;font-weight:700}
+
+.policy h3{margin:12px 0 4px;color:var(--navy);font-size:15px}
+.policy p.clause{margin:3px 0;font-size:13.5px;line-height:1.5}
+.policy.compact{max-height:520px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.policy p.clause.hit{background:#FFE7C2;border-radius:4px}
+.policy p.clause.found{background:#E6F2E6;border-radius:4px}
+.policy table{border-collapse:collapse;margin:4px 0} .policy th,.policy td{border:1px solid var(--line);padding:3px 8px;text-align:center}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ans{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px;line-height:1.55;min-height:90px}
+.ans.a{border-top:4px solid var(--red)} .ans.b{border-top:4px solid var(--green)}
+mark.h{background:#FBE6E6;color:var(--red);font-weight:700} mark.s{background:#E6F2E6;color:#1d5c1d;font-weight:700}
+.rstep{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;cursor:pointer;text-align:center}
+.rstep.sel{border-color:var(--orange);background:#FFF6E8}
+.rstep .n{display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;line-height:24px;font-size:13px}
+.res{display:flex;gap:8px;align-items:center;margin:4px 0;font-size:13.5px}
+.res .bar{flex:none;height:14px;background:var(--navy);border-radius:3px;min-width:4px}
+.res.top .bar{background:var(--orange)}
+.verd{display:inline-flex;gap:4px;margin:2px 6px 2px 0}
+.verd .pill{padding:3px 8px;font-size:12.5px;margin:0}
+.verd .pill.y{background:#E6F2E6;border-color:var(--green)} .verd .pill.n{background:#FBE6E6;border-color:var(--red)}
+.sorter .item{display:inline-block;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;margin:3px;cursor:pointer;font-size:13.5px}
+.sorter .item.ok{background:#E6F2E6;border-color:var(--green)} .sorter .item.bad{background:#FBE6E6;border-color:var(--red)}
+.bin{min-height:70px;border:2px dashed var(--line);border-radius:8px;padding:6px;margin-top:4px}
+@media (max-width:900px){.cmp{grid-template-columns:1fr}}
+
+.rung{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;cursor:pointer;text-align:center;font-size:13.5px}
+.rung.sel{border-color:var(--orange);background:#FFF6E8}
+.logline{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-left:4px solid var(--line);margin:3px 0;background:#fff;border-radius:0 6px 6px 0;font-size:13.5px}
+.logline.search{border-left-color:var(--navy)} .logline.open{border-left-color:#888} .logline.plan,.logline.note{border-left-color:var(--orange)} .logline.report{border-left-color:var(--green)}
+.logline .k{flex:none;width:130px;font-weight:700;font-size:12.5px}
+.logline .r{flex:none;font-size:12px;color:#555;max-width:220px}
+.src{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:4px 0;background:#fff;font-size:13px}
+.src.hit{background:#FFE7C2}
+.zone{min-height:80px;border:2px dashed var(--line);border-radius:8px;padding:6px;margin-top:4px}
+.chip{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11.5px;font-weight:700}
+.chip.y{background:#E6F2E6;color:#1d5c1d} .chip.n{background:#FBE6E6;color:#A33}
+.steprow{display:grid;grid-template-columns:28px 1fr 170px 60px 60px 60px;gap:6px;align-items:center;margin:4px 0;font-size:13px}
+.steprow .hd{font-weight:700;font-size:12px;color:#555}
+
+.row select,.row input[type=text]{width:auto}
+.q{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;margin:6px 0;font-size:13.5px}
+.q.done{background:#F1F8F1;border-color:#A5C8A7}
+.q .msg{font-size:13px;margin-top:4px}
+.mono{font-family:var(--mono);font-size:13px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;white-space:pre-wrap}
+.turn{padding:6px 10px;border-radius:6px;margin:4px 0;font-size:13.5px}
+.turn.u{background:#E7ECF4}.turn.m{background:#fff;border:1px solid var(--line)}
+.turn b{color:var(--navy)}
+.dt{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.dt table{font-size:12.5px}.dt th{position:sticky;top:0;background:#F3F6FA}
+.big{font-size:22px;font-weight:700;color:var(--navy)}
+.timer{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--navy);min-width:70px;display:inline-block}
+.tb{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;margin:8px 0}
+.tb h4{margin:0 0 6px;color:var(--navy)}
+.tb input[type=text]{margin-top:4px}
+.locked{opacity:.5;pointer-events:none}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick .q{margin:0}
+</style></head>
+<body>
+<header><div><span class="title">UNIV198 · AI Literacy · Lecture 16</span><br>AI for learning, data, coding and productivity</div>
+<div class="small">Companion page · <b>Productivity and the Task Picker</b><br>Use ← → or the buttons below</div></header>
+<main>
+<section class="slide">
+<h1>Inside or Outside the Frontier?</h1>
+<p class="lead">Inside the frontier the gains are large and real (40% less time on writing tasks; 40% higher quality on consulting tasks). Outside it, people using the tool were 19 points <i>less</i> likely to be right, because the output reads the same on both sides. The test is the check: cheap and yours, or not. Eight tasks; sort them.</p>
+<div id="fr"></div>
+<div class="row"><button class="primary" id="frAll">Check all eight</button><button id="frReset">Reset</button><span class="small muted" id="frOut"></span></div>
+<div class="take small"><b>The rule:</b> inside means you can check it in two minutes or being wrong is cheap. The same task moves outside when the input changes (a report you read against one you did not) or the check does. Dell'Acqua et al. (2023); Noy and Zhang (2023).</div>
+</section>
+<section class="slide">
+<h1>Where the Minutes Go, and the Four Traps</h1>
+<div class="grid g2">
+ <div><h3>Seven tasks from a student's week: worth handing over?</h3><div id="wk"></div>
+ <div class="row"><button class="primary" id="wkAll">Check all seven</button><button id="wkReset">Reset</button><span class="small muted" id="wkOut"></span></div></div>
+ <div><h3>Four incidents (invented): which trap?</h3><div id="tr"></div>
+ <div class="row"><button class="primary" id="trAll">Check all four</button><button id="trReset">Reset</button><span class="small muted" id="trOut"></span></div>
+ <div class="card small" style="margin-top:8px"><h3>The habit that covers all four</h3><p class="small" style="margin:0">Before opening the tool: kind, input, check. After closing it: two minutes on the check, and the disclosure line if the work leaves your hands. The minutes saved are the ones left after that.</p></div></div>
+</div>
+</section>
+<section class="slide">
+<h1>Activity 3, Take-Home: Three Tasks, Logged</h1>
+<p class="lead">One submission each, this week. Three real tasks you do with AI (at least one learning task and one data or writing task). For each: fill the picker <b>before</b> you start (the timer will not start until you have), time the tool and the check separately, then record what the check found and whether you would do it again. No real task to hand? Use the three ready ones.</p>
+<div class="grid g2">
+ <div id="tasks"></div>
+ <div>
+  <h3>Three ready tasks (fallback)</h3><div class="card small"><h3>Learning: compounding errors</h3><p class="small" style="margin:0">Use the fallback notes on page 01, slide 2, with the tutor prompt. Kind: understand. Input: the notes. Check: the teach-back verdict against the notes.</p></div><div class="card small"><h3>Data: the club sign-up sheet</h3><p class="small" style="margin:0">Page 01, slide 3: download the CSV, ask a tool which weekday first-years attend most, then run the three checks. Kind: analyse. Input: the CSV. Check: one number by hand.</p></div><div class="card small"><h3>Writing: an e-mail brief (invented)</h3><p class="small" style="margin:0">Write to the student council asking for a 200 TL budget increase for the club's film nights, citing attendance; two paragraphs; polite, specific. Kind: produce. Input: the brief and the true attendance from page 01. Check: every number, and your voice.</p></div>
+  <h3 style="margin-top:8px">The disclosure line, for the piece that leaves your hands</h3>
+  <div class="row small"><select id="lTool"><option>Microsoft Copilot</option><option>Google Gemini</option><option>NotebookLM</option><option>another tool</option></select><input type="text" id="lDate" class="numin" placeholder="date"></div>
+  <input type="text" id="lModel" placeholder="the model [did what]"><input type="text" id="lMe" placeholder="I [did what]" style="margin-top:4px"><input type="text" id="lCheck" placeholder="I checked [what, how]" style="margin-top:4px">
+  <div class="row" style="margin-top:8px"><button class="primary" id="repChk">Check the log</button><button class="orange" id="repCopy">Copy the log</button><span class="small muted" id="repMsg"></span></div>
+  <textarea id="repOut" rows="10" readonly></textarea>
+ </div>
+</div>
+</section>
+<section class="slide">
+<h1>Lecture 16 in One Page</h1>
+<div class="take"><b>The lecture in one sentence.</b> Choose the mode from the task, the input and the check (never from the brand); learn with AI by making it ask you, not tell you, and verify against the notes; analyse data with it and then run the three checks before believing the chart; and take the productivity where the check is two minutes and you own the result, because outside that frontier the saving is borrowed.</div>
+<div class="grid g2" style="margin-top:10px">
+ <div class="card"><h3>The task picker</h3><p class="small">1. Kind: understand, produce, analyse, repeat. 2. Input: nothing, my documents, a dataset, my accounts. 3. Check: I know it, I can read the source, I can test it, I cannot (then do not delegate). Then the mode: chat, grounded, tool-using, agent or workflow.</p></div>
+ <div class="card"><h3>Learning</h3><p class="small">Explain, test, teach back, verify. Hints, never answers (Bastani et al.: +48% practice, −17% exam with answers; +127%, ≈0 with hints). Notes in the prompt, and the verdict checked against them. A summary decides what to read; it does not replace reading.</p></div>
+ <div class="card"><h3>Data and code</h3><p class="small">Upload, ask, code, run, chart: the model decides, the code computes. Ask for the code; the count; one number by hand; the axes and the sentence. Code: example first, run on a copy; ask “why” after every fix.</p></div>
+ <div class="card"><h3>Productivity</h3><p class="small">Inside the frontier, large gains; outside, fluent wrong answers. Four traps: editing everything, the fluent wrong answer, automating the wrong task, the data that went with it. The two-minute check and the disclosure line, either way.</p></div>
+</div>
+<p class="small muted" style="margin-top:10px">Companion page 01 (the picker, the tutor prompt and transcripts, the dataset and the recorded analysis): <a href="https://farukhan.github.io/univ198-2026-fall/UNIV198_AI-Literacy_Fall-2026_W10-L16_CompanionPages_01_learning-and-data.html">open</a>. Next week: Lecture 17, can we trust AI? Hallucinations, misinformation and verification; and the midterm review.</p>
+</section></main>
+<footer><div class="dots" id="dots"></div><div class="nav"><button id="prev">←</button> <span id="counter"></span> <button id="next">→</button></div></footer>
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0;
+  const counter=document.getElementById('counter'), dots=document.getElementById('dots');
+  slides.forEach((s,k)=>{const d=document.createElement('span'); d.onclick=()=>go(k); dots.appendChild(d);});
+  function go(n){ i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    counter.textContent=(i+1)+' / '+slides.length;
+    document.getElementById('prev').disabled=i===0; document.getElementById('next').disabled=i===slides.length-1;
+    try{location.hash='s'+(i+1);}catch(e){}
+  }
+  document.getElementById('prev').onclick=()=>go(i-1);
+  document.getElementById('next').onclick=()=>go(i+1);
+  document.addEventListener('keydown',e=>{ if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(i+1);}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1);}
+    if(e.key==='Home')go(0); if(e.key==='End')go(slides.length-1);});
+  const m=(location.hash||'').match(/s(\d+)/); go(m?parseInt(m[1])-1:0);
+  window.goSlide=go;
+})();
+
+
+
+document.querySelectorAll('.ccard').forEach(d=>{const cb=d.querySelector('.cbtn'), pr=d.querySelector('.prompt'), sb=d.querySelector('.sbtn');
+ cb.onclick=async()=>{try{await navigator.clipboard.writeText(pr.textContent); cb.textContent='Copied'; setTimeout(()=>cb.textContent='Copy',1500);}catch(e){cb.textContent='Select and copy';}};
+ if(sb){const ans=sb.nextElementSibling; sb.onclick=()=>{const h=ans.classList.toggle('hide'); sb.textContent=h?'Show a sample answer':'Hide the sample answer';};}});
+
+
+const FR=[["Draft a cover letter from your CV and the job advert", "in", "Writing inside the frontier; the check is reading it and owning every claim."], ["Diagnose which of two statistical tests fits data you do not fully understand", "out", "If you cannot judge the answer, you cannot check it; the fluent wrong answer wins."], ["Summarise a 40-page report you have already read, for a slide", "in", "You read it; you can check the summary against your memory of it in two minutes."], ["Summarise a 40-page report you have not read, to decide what to argue", "out", "You cannot check it, and the argument becomes the model's. Use the summary to decide what to read, then read."], ["Write a formula that counts rows meeting two conditions", "in", "Test on three rows by hand; cheap to check, cheap if wrong."], ["Translate your own paragraph into English", "in", "Your ideas, your check: does it say what you meant? With the line."], ["Find the legal rule that applies to a specific case", "out", "Verification needs the source; chat without grounding is outside; grounded with the statute open is a different task."], ["Rename 200 files by the date in their names", "in", "A script run on a copy, with an example first; the check is the folder."]];
+const TRAPS={"edit": "1. Editing everything", "fluent": "2. The fluent wrong answer", "wrong": "3. Automating the wrong task", "data": "4. The data that went with the task"};
+const TRC=[["Twenty-five minutes reworking a model's draft of a 150-word message, because every sentence sounded like someone else.", "edit", "If more than half is wrong for your voice, start blank and ask for a critique instead."], ["A consultant pastes a model's confident answer about a regulation into a client memo; the regulation changed last year.", "fluent", "Outside the frontier the output reads the same. Name the check before reading the output; here, the source."], ["A club automates its weekly newsletter with a workflow; open rates were 4% before and are 4% now, faster.", "wrong", "Lecture 14's first question: should anyone do this at all? Speed on the wrong task is still the wrong task."], ["A student uploads the whole group chat to get action items; two members did not know and object.", "data", "Lecture 15: other people's words; ask, or summarise by hand. The task was fine; the input was not yours."]];
+const WK=[["Turn lecture notes into flashcards", "grounded", "yes", "NotebookLM on the notes; spot-check five cards."], ["First draft of a routine e-mail", "chat", "yes", "Read it; rewrite one sentence in your voice; you send."], ["Meeting notes to action list", "chat", "yes", "On the transcript, with everyone's consent; each owner confirms their action."], ["Slides from a report you wrote", "tool", "usually", "Every number against the report; the structure is yours already."], ["A literature review's argument", "grounded", "structure", "Grounded on papers you read; every claim against the paper. Only for structure, never the argument."], ["An essay you have to defend", "chat", "no", "You cannot check what you did not think. Outside the frontier by definition."], ["A statistics problem for the exam", "chat", "no", "The check arrives at the exam, when the tool is gone. Segment 2."]];
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function sorter(boxId, items, labelOf, optsHtml, answerOf, explainOf, allBtn, resetBtn, outId, nameOf){
+ const box=document.getElementById(boxId);
+ items.forEach((it,i)=>{const d=document.createElement('div'); d.className='q'; d.innerHTML='<span class="num">'+(i+1)+'</span>'+labelOf(it)+'<div class="row"><select>'+optsHtml+'</select><button>Check</button></div><div class="msg" id="'+boxId+'m'+i+'"></div>'; d.querySelector('button').onclick=()=>chk(i); box.appendChild(d);});
+ function chk(i){const d=box.children[i], v=d.querySelector('select').value, m=document.getElementById(boxId+'m'+i); d.classList.remove('done'); if(!v){m.innerHTML='<span class="muted">Pick one.</span>';return false;} const ok=v===answerOf(items[i]); if(ok)d.classList.add('done'); m.innerHTML=(ok?'<b style="color:#1d5c1d">Yes.</b> ':'<b style="color:var(--red)">No: '+(nameOf?nameOf(answerOf(items[i])):answerOf(items[i]))+'.</b> ')+explainOf(items[i]); return ok;}
+ document.getElementById(allBtn).onclick=()=>{let n=0; items.forEach((_,i)=>{if(chk(i))n++;}); document.getElementById(outId).textContent=n+' of '+items.length+' right.';};
+ document.getElementById(resetBtn).onclick=()=>{box.querySelectorAll('select').forEach(s=>s.value=''); items.forEach((_,i)=>{document.getElementById(boxId+'m'+i).textContent=''; box.children[i].classList.remove('done');}); document.getElementById(outId).textContent='';};
+}
+sorter('fr', FR, it=>'<span class="small">'+esc(it[0])+'</span>', '<option value="">…</option><option value="in">inside: a cheap check, or cheap if wrong</option><option value="out">outside: I cannot check it</option>', it=>it[1], it=>it[2], 'frAll','frReset','frOut', k=>k==='in'?'inside':'outside');
+const WORTH={yes:'yes',usually:'usually',structure:'only for structure',no:'no'};
+sorter('wk', WK, it=>'<span class="small">'+esc(it[0])+'</span>', '<option value="">worth it?</option>'+Object.entries(WORTH).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join(''), it=>it[2], it=>it[3], 'wkAll','wkReset','wkOut', k=>WORTH[k]);
+sorter('tr', TRC, it=>'<span class="small">'+esc(it[0])+'</span>', '<option value="">trap…</option>'+Object.entries(TRAPS).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join(''), it=>it[1], it=>it[2], 'trAll','trReset','trOut', k=>TRAPS[k]);
+(function(){ const g=id=>document.getElementById(id); const box=g('tasks'); const T=[];
+ for(let i=0;i<3;i++){const d=document.createElement('div'); d.className='tb'; d.innerHTML='<h4>Task '+(i+1)+'</h4><input type="text" class="tt" placeholder="the task, in one line"><div class="row small">kind <select class="tk"><option value="">…</option><option>understand</option><option>produce</option><option>analyse</option><option>repeat</option></select> input <input type="text" class="ti" placeholder="what goes in" style="width:170px"> mode <select class="tm"><option value="">…</option><option>chat</option><option>grounded</option><option>tool-using</option><option>workflow</option></select></div><input type="text" class="tc" placeholder="the check I will run (write this BEFORE you start)"><div class="row small"><button class="primary ts">Start tool timer</button><span class="timer t1">00:00</span><button class="tsc">Start check timer</button><span class="timer t2">00:00</span><span class="small muted tnote"></span></div><div class="after locked"><input type="text" class="tf" placeholder="what the check found (nothing is an answer; say how you know)"><input type="text" class="tu" placeholder="one thing the tool did that you did not expect"><div class="row small">again? <select class="ta"><option value="">…</option><option>yes</option><option>yes, with a change</option><option>no, not again</option></select></div></div>'; box.appendChild(d);
+  const o={d,tool:0,check:0,run:null,start:0,checkFirst:false}; T.push(o);
+  const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  function tick(){if(!o.run)return; const el=Math.floor((Date.now()-o.start)/1000); d.querySelector(o.run==='tool'?'.t1':'.t2').textContent=fmt((o.run==='tool'?o.tool:o.check)+el);}
+  setInterval(tick,500);
+  function stop(){if(!o.run)return; const el=Math.floor((Date.now()-o.start)/1000); if(o.run==='tool')o.tool+=el; else o.check+=el; o.run=null; d.querySelector('.ts').textContent='Start tool timer'; d.querySelector('.tsc').textContent='Start check timer';}
+  d.querySelector('.ts').onclick=()=>{if(o.run==='tool'){stop();return;} if(!d.querySelector('.tc').value.trim()||!d.querySelector('.tk').value||!d.querySelector('.tm').value){d.querySelector('.tnote').textContent='Fill kind, mode and the check first: that is the exercise.';return;} d.querySelector('.tnote').textContent=''; o.checkFirst=true; stop(); o.run='tool'; o.start=Date.now(); d.querySelector('.ts').textContent='Stop tool timer'; d.querySelector('.after').classList.remove('locked');};
+  d.querySelector('.tsc').onclick=()=>{if(o.run==='check'){stop();return;} if(!o.checkFirst){d.querySelector('.tnote').textContent='Start the tool timer first (which needs the check written).';return;} stop(); o.run='check'; o.start=Date.now(); d.querySelector('.tsc').textContent='Stop check timer';};
+ }
+ const v=(d,c)=>d.querySelector(c).value.trim();
+ function report(){const lines=T.map((o,i)=>{const d=o.d; if(!v(d,'.tt'))return null; return 'TASK '+(i+1)+': '+v(d,'.tt')+'\n  before: kind='+v(d,'.tk')+'; input='+v(d,'.ti')+'; mode='+v(d,'.tm')+'; check='+v(d,'.tc')+(o.checkFirst?' (written before start)':' (timer never started)')+'\n  minutes: tool '+Math.round(o.tool/60)+', check '+Math.round(o.check/60)+'\n  after: check found: '+v(d,'.tf')+'; unexpected: '+v(d,'.tu')+'; again: '+v(d,'.ta');}).filter(Boolean); const line='Made with '+g('lTool').value+' on '+(g('lDate').value||'[date]')+': the model '+(g('lModel').value||'[did what]')+'; I '+(g('lMe').value||'[did what]')+'; I checked '+(g('lCheck').value||'[what, how]')+'.'; return 'ACTIVITY 3 Three Tasks, Logged\n'+(lines.join('\n')||'(no tasks yet)')+'\n\nDISCLOSURE LINE\n'+line;}
+ g('repChk').onclick=()=>{const probs=[]; const done=T.filter(o=>v(o.d,'.tt')); if(done.length<3)probs.push('Three tasks; '+done.length+' so far.'); const kinds=done.map(o=>v(o.d,'.tk')); if(done.length>=3&&!kinds.includes('understand'))probs.push('At least one learning task (kind: understand).'); if(done.length>=3&&!kinds.includes('analyse')&&!kinds.includes('produce'))probs.push('At least one data or writing task.'); done.forEach((o,i)=>{if(!o.checkFirst)probs.push('Task '+(i+1)+': the tool timer was never started, so the check was not logged as written first.'); if(!v(o.d,'.tf'))probs.push('Task '+(i+1)+': what did the check find? “Nothing” is an answer, with how you know.');}); if(done.length>=3&&!done.some(o=>v(o.d,'.ta').startsWith('no')))probs.push('No “not again”: an honest log of three usually has one; if not, say why in the form.'); if(!g('lModel').value.trim()||!g('lMe').value.trim()||!g('lCheck').value.trim())probs.push('The disclosure line needs all three parts.'); g('repMsg').innerHTML=probs.length?'<span class="bad">✗</span> '+probs[0]:'<span class="ok">✓</span> Complete. Copy it into the form.'; g('repOut').value=report();};
+ g('repCopy').onclick=async()=>{g('repOut').value=report(); try{await navigator.clipboard.writeText(g('repOut').value); g('repMsg').textContent='Copied; paste into the form.';}catch(e){g('repMsg').textContent='Select the text and copy it.';}};
+})();
+
+</script>
+</body></html>

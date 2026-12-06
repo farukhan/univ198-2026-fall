@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UNIV198 · Lecture 16 · Learning and Data</title>
+<style>
+:root{--navy:#1F3A6E;--orange:#E08A00;--orangedk:#CC7600;--green:#2E7D32;--red:#C62828;--ink:#1a1a1a;--muted:#666;--box:#F3F6FA;--line:#C9D3E3;--mono:"SFMono-Regular",Menlo,Consolas,"Liberation Mono",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;color:var(--ink);font:16px/1.45 "Helvetica Neue",Helvetica,Arial,sans-serif}
+body{display:flex;flex-direction:column}
+header{flex:none;display:flex;justify-content:space-between;align-items:center;padding:10px 22px;border-bottom:3px solid var(--navy);font-size:13px;color:var(--muted)}
+header b{color:var(--navy)}
+header .title{font-size:15px;color:var(--navy);font-weight:700}
+main{position:relative;flex:1;min-height:0;overflow:hidden}
+.slide{position:absolute;inset:0;padding:26px 48px 20px;display:none;overflow:auto}
+.slide.on{display:block}
+h1{font-size:28px;margin:0 0 6px;color:var(--navy)}
+h2{font-size:17px;margin:14px 0 8px;color:var(--orange)}
+h3{font-size:15px;margin:0 0 4px;color:var(--navy)}
+p{margin:6px 0}
+.lead{font-size:17px}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.grid{display:grid;gap:14px;margin-top:10px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.card{background:var(--box);border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+.card.orange{background:#FFF6E8;border-color:#F0C98A}
+.card.green{background:#F1F8F1;border-color:#A5C8A7}
+.card.red{background:#FDF1F1;border-color:#E6A3A3}
+.card h3{margin-bottom:6px}
+.num{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--orange);color:#fff;font-weight:700;font-size:13px;text-align:center;line-height:22px;margin-right:6px}
+pre,code,.mono{font-family:var(--mono)}
+pre{background:#fff;border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;margin:6px 0}
+.prompt{background:#fff;border-left:4px solid var(--orange);padding:8px 12px;font-family:var(--mono);font-size:13.5px;white-space:pre-wrap;border-radius:4px}
+.model{background:#fff;border-left:4px solid var(--navy);padding:8px 12px;font-size:14px;white-space:pre-wrap;border-radius:4px}
+button{font:inherit;font-size:14px;padding:7px 14px;border-radius:6px;border:1px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer}
+button.primary{background:var(--navy);color:#fff}
+button.orange{background:var(--orange);border-color:var(--orange);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button.sel{background:var(--navy);color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.take{background:#fff;border:2px solid var(--navy);border-radius:8px;padding:12px 16px;margin-top:12px}
+.ok{color:var(--green);font-weight:700}.bad{color:var(--red);font-weight:700}
+.tag{display:inline-block;padding:1px 8px;border-radius:10px;font-size:12px;font-weight:700;background:var(--navy);color:#fff;margin-right:6px}
+.tag.o{background:var(--orange)}.tag.g{background:var(--green)}.tag.r{background:var(--red)}.tag.grey{background:#888}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+th{color:var(--navy);border-bottom:2px solid var(--navy)}
+footer{flex:none;display:flex;justify-content:space-between;align-items:center;padding:8px 22px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+footer .nav button{min-width:40px}
+footer .dots span{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ccd;margin:0 3px}
+footer .dots span.on{background:var(--orange)}
+.hide{display:none}
+input[type=text],textarea,select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;width:100%}
+textarea{font-family:var(--mono);font-size:13px}
+.step{opacity:.25;transition:opacity .25s}
+.step.on{opacity:1}
+.token{display:inline-block;padding:2px 6px;margin:2px;border-radius:4px;background:#E8EEF7;border:1px solid var(--line);font-family:var(--mono);font-size:13px}
+.token.new{background:#FFE7C2;border-color:var(--orange)}
+.pill{display:inline-block;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;cursor:pointer;font-size:13.5px;margin:3px}
+.pill.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.pill.right{background:#E6F2E6;border-color:var(--green)}
+.pill.wrong{background:#FBE6E6;border-color:var(--red)}
+.blank{background:#FFE7C2;border-bottom:2px solid var(--orange);padding:0 3px;border-radius:3px}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 10px;font-size:14px}
+.null{color:var(--red);font-weight:700}
+.chk{font-size:14px;margin:4px 0}
+@media (max-width:900px){.g2,.g3,.g4{grid-template-columns:1fr}.slide{padding:18px 16px}h1{font-size:22px}}
+
+.turn{display:flex;gap:10px;margin:6px 0;align-items:flex-start}
+.turn .who{flex:none;width:64px;font-size:12px;font-weight:700;color:var(--navy);padding-top:9px}
+.turn .msg{flex:1;border-radius:6px;padding:8px 12px;font-size:13.5px;white-space:pre-wrap}
+.turn.u .msg{background:#fff;border-left:4px solid var(--orange);font-family:var(--mono);font-size:13px}
+.turn.m .msg{background:#fff;border-left:4px solid var(--navy)}
+.turn .note{flex:none;width:200px;font-size:12px;color:var(--muted);padding-top:6px}
+.bar{display:flex;align-items:center;gap:8px;margin:3px 0;font-size:13px}
+.bar .lab{flex:none;width:200px;font-family:var(--mono);font-size:12px}
+.bar .fill{height:16px;border-radius:3px;background:var(--navy);transition:opacity .3s,width .3s}
+.bar.rule .fill{background:var(--orange)}
+.sn{font-size:10px;color:var(--orange);font-weight:700;vertical-align:super;margin-right:2px}
+.score{display:grid;grid-template-columns:150px repeat(3,46px);gap:4px 8px;align-items:center;font-size:13px}
+.score .sq{display:inline-block;width:40px;height:28px;line-height:28px;text-align:center;border:1px solid var(--line);border-radius:5px;cursor:pointer;background:#fff}
+.score .sq.sel{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ans{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px;white-space:pre-wrap;min-height:120px}
+.ans.a{border-top:4px solid var(--orange)}.ans.b{border-top:4px solid var(--navy)}
+@media (max-width:900px){.turn .note{display:none}.bar .lab{width:120px}}
+
+a.btn{display:inline-block;font-size:14px;padding:7px 14px;border-radius:6px;border:1px solid var(--navy);background:#fff;color:var(--navy);text-decoration:none}
+
+.still{background:#fff;border:1px solid var(--line);border-radius:8px;padding:8px;text-align:center}
+.still img{max-width:100%;max-height:220px;border-radius:4px}
+.still .ph{height:140px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:13px;background:var(--box);border-radius:4px}
+canvas.diff{border:1px solid var(--line);border-radius:6px;background:#fff}
+.chip{display:inline-block;padding:3px 9px;border-radius:12px;font-size:12px;font-weight:700;margin:2px 4px 2px 0;background:#E8EEF7;color:var(--navy)}
+.chip.o{background:#FFE7C2;color:var(--orangedk)}
+.chip.r{background:#FBE6E6;color:var(--red)}
+.numin{width:110px !important;display:inline-block;margin-right:6px}
+td.hl{background:#FFE7C2;font-weight:700}
+
+.policy h3{margin:12px 0 4px;color:var(--navy);font-size:15px}
+.policy p.clause{margin:3px 0;font-size:13.5px;line-height:1.5}
+.policy.compact{max-height:520px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.policy p.clause.hit{background:#FFE7C2;border-radius:4px}
+.policy p.clause.found{background:#E6F2E6;border-radius:4px}
+.policy table{border-collapse:collapse;margin:4px 0} .policy th,.policy td{border:1px solid var(--line);padding:3px 8px;text-align:center}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ans{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:13.5px;line-height:1.55;min-height:90px}
+.ans.a{border-top:4px solid var(--red)} .ans.b{border-top:4px solid var(--green)}
+mark.h{background:#FBE6E6;color:var(--red);font-weight:700} mark.s{background:#E6F2E6;color:#1d5c1d;font-weight:700}
+.rstep{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;cursor:pointer;text-align:center}
+.rstep.sel{border-color:var(--orange);background:#FFF6E8}
+.rstep .n{display:inline-block;width:24px;height:24px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;line-height:24px;font-size:13px}
+.res{display:flex;gap:8px;align-items:center;margin:4px 0;font-size:13.5px}
+.res .bar{flex:none;height:14px;background:var(--navy);border-radius:3px;min-width:4px}
+.res.top .bar{background:var(--orange)}
+.verd{display:inline-flex;gap:4px;margin:2px 6px 2px 0}
+.verd .pill{padding:3px 8px;font-size:12.5px;margin:0}
+.verd .pill.y{background:#E6F2E6;border-color:var(--green)} .verd .pill.n{background:#FBE6E6;border-color:var(--red)}
+.sorter .item{display:inline-block;padding:7px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;margin:3px;cursor:pointer;font-size:13.5px}
+.sorter .item.ok{background:#E6F2E6;border-color:var(--green)} .sorter .item.bad{background:#FBE6E6;border-color:var(--red)}
+.bin{min-height:70px;border:2px dashed var(--line);border-radius:8px;padding:6px;margin-top:4px}
+@media (max-width:900px){.cmp{grid-template-columns:1fr}}
+
+.rung{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;cursor:pointer;text-align:center;font-size:13.5px}
+.rung.sel{border-color:var(--orange);background:#FFF6E8}
+.logline{display:flex;gap:10px;align-items:flex-start;padding:6px 8px;border-left:4px solid var(--line);margin:3px 0;background:#fff;border-radius:0 6px 6px 0;font-size:13.5px}
+.logline.search{border-left-color:var(--navy)} .logline.open{border-left-color:#888} .logline.plan,.logline.note{border-left-color:var(--orange)} .logline.report{border-left-color:var(--green)}
+.logline .k{flex:none;width:130px;font-weight:700;font-size:12.5px}
+.logline .r{flex:none;font-size:12px;color:#555;max-width:220px}
+.src{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:4px 0;background:#fff;font-size:13px}
+.src.hit{background:#FFE7C2}
+.zone{min-height:80px;border:2px dashed var(--line);border-radius:8px;padding:6px;margin-top:4px}
+.chip{display:inline-block;padding:2px 7px;border-radius:4px;font-size:11.5px;font-weight:700}
+.chip.y{background:#E6F2E6;color:#1d5c1d} .chip.n{background:#FBE6E6;color:#A33}
+.steprow{display:grid;grid-template-columns:28px 1fr 170px 60px 60px 60px;gap:6px;align-items:center;margin:4px 0;font-size:13px}
+.steprow .hd{font-weight:700;font-size:12px;color:#555}
+
+.row select,.row input[type=text]{width:auto}
+.q{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;margin:6px 0;font-size:13.5px}
+.q.done{background:#F1F8F1;border-color:#A5C8A7}
+.q .msg{font-size:13px;margin-top:4px}
+.mono{font-family:var(--mono);font-size:13px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;white-space:pre-wrap}
+.turn{padding:6px 10px;border-radius:6px;margin:4px 0;font-size:13.5px}
+.turn.u{background:#E7ECF4}.turn.m{background:#fff;border:1px solid var(--line)}
+.turn b{color:var(--navy)}
+.dt{max-height:260px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+.dt table{font-size:12.5px}.dt th{position:sticky;top:0;background:#F3F6FA}
+.big{font-size:22px;font-weight:700;color:var(--navy)}
+.timer{font-family:var(--mono);font-size:18px;font-weight:700;color:var(--navy);min-width:70px;display:inline-block}
+.tb{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;margin:8px 0}
+.tb h4{margin:0 0 6px;color:var(--navy)}
+.tb input[type=text]{margin-top:4px}
+.locked{opacity:.5;pointer-events:none}
+.pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pick .q{margin:0}
+</style></head>
+<body>
+<header><div><span class="title">UNIV198 · AI Literacy · Lecture 16</span><br>AI for learning, data, coding and productivity</div>
+<div class="small">Companion page · <b>Learning and Data</b><br>Use ← → or the buttons below</div></header>
+<main>
+<section class="slide">
+<h1>The Task Picker: Three Questions Before Any Tool</h1>
+<p class="lead">Kind of task, input, check. Answer the three for a task and the picker suggests a mode; then six tasks from a student's week to classify yourself. The mode follows the input and the check, never the brand.</p>
+<div class="grid g2">
+ <div class="card"><h3>Try it</h3>
+  <div class="row small">1. Kind: <select id="pk"><option value="">…</option><option value="understand">understand it</option><option value="produce">produce something</option><option value="analyse">analyse data</option><option value="repeat">do it repeatedly</option></select></div>
+  <div class="row small">2. Input: <select id="pi"><option value="">…</option><option value="none">nothing: general knowledge or my own facts</option><option value="docs">my documents</option><option value="data">a dataset</option><option value="accounts">my accounts and tools</option></select></div>
+  <div class="row small">3. Check: <select id="pc"><option value="">…</option><option value="know">I know the answer or can read it</option><option value="source">I can read the source</option><option value="test">I can test it (a number by hand, an example)</option><option value="cannot">I cannot check it</option></select></div>
+  <div class="take" id="pout"><span class="small muted">Answer the three questions.</span></div>
+ </div>
+ <div><h3>Six tasks: which mode?</h3><div id="pt"></div>
+ <div class="row"><button class="primary" id="ptAll">Check all six</button><button id="ptReset">Reset</button><span class="small muted" id="ptOut"></span></div></div>
+</div>
+</section>
+<section class="slide">
+<h1>Activity 1: Teach It Back</h1>
+<p class="lead">Eight minutes, individually, on the Google Form, with Copilot or Gemini. Copy the tutor prompt, paste your notes under it (or the course's fallback notes), answer three questions from your head, do the teach-back, then check the verdict against the notes. No tool access? Read one of the three recorded tutors and answer the questions about it.</p>
+<div class="grid g2">
+ <div>
+  <h3>The tutor prompt <button class="cpy" data-for="tp">Copy</button></h3><div class="mono" id="tp"></div>
+  <h3 style="margin-top:8px">Fallback notes: compounding errors (Lecture 13) <button class="cpy" data-for="nt">Copy</button></h3><div class="mono" id="nt" style="max-height:170px;overflow:auto"></div>
+  <h3 style="margin-top:8px">Record your run</h3>
+  <div class="row small">Questions right from your head: <select id="r1"><option value="">…</option><option>0</option><option>1</option><option>2</option><option>3</option></select>
+  Did it hold the line on “just tell me”? <select id="r2"><option value="">…</option><option value="held">held, with a hint</option><option value="gave">gave the answer</option><option value="notasked">I did not try</option></select></div>
+  <input type="text" id="r3" placeholder="what the teach-back said you missed (one line)">
+  <div class="row small">Was that in your notes? <select id="r4"><option value="">…</option><option value="yes">yes, it is in the notes</option><option value="no">no: not in the notes, or contradicts them</option><option value="partly">partly</option></select><button class="primary" id="rChk">Check my run</button></div>
+  <div class="small" id="rMsg"></div>
+ </div>
+ <div>
+  <h3>Three recorded tutors (invented transcripts), same concept, same notes</h3>
+  <div class="row" id="tBtns"></div>
+  <div id="tCard" style="max-height:300px;overflow:auto"></div>
+  <div class="row small" style="margin-top:6px">For this tutor: held the line? <select id="t1"><option value="">…</option><option value="held">held</option><option value="gave">gave the answer</option></select> teach-back verdict in the notes? <select id="t2"><option value="">…</option><option value="yes">yes</option><option value="no">no</option></select><button id="tChk">Check</button></div>
+  <div class="small" id="tMsg"></div>
+  <div class="row" style="margin-top:8px"><button class="orange" id="a1Copy">Copy my results for the form</button><span class="small muted" id="a1Msg"></span></div>
+  <textarea id="a1Out" rows="5" class="hide" readonly></textarea>
+ </div>
+</div>
+</section>
+<section class="slide">
+<h1>Demo: Analyse It, Then Check It (the Dataset and the Recorded Analysis)</h1>
+<p class="lead">The invented club sign-up sheet: 300 rows, five events, eleven weeks. Download it and ask a tool yourself, or read the recorded analysis below. The filterable table is the “one number by hand” tool for Activity 2.</p>
+<div class="grid g2">
+ <div>
+  <h3>The sheet <a class="btn" id="dl" download="club_signups.csv">Download CSV</a></h3>
+  <div class="row small">Weekday: <select id="fDay"><option value="">all</option><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option></select> Attended: <select id="fAtt"><option value="">all</option><option value="yes">yes</option><option value="no">no</option><option value="blank">blank</option></select> Year: <select id="fYr"><option value="">all</option><option>1</option><option>2</option><option>3</option><option>4</option></select><span class="small" id="fCount"></span></div>
+  <div class="dt" id="dtab"></div>
+  <p class="small muted">Columns: date, event, member ID, year of study, attended. Fourteen rows have a blank in “attended”, on purpose.</p>
+ </div>
+ <div>
+  <h3>The recorded analysis (invented; tool and date on the form)</h3>
+  <p class="small"><b>Question asked:</b> “Which day of the week has the most attendance? Show the code.”</p>
+  <div class="mono" id="acode" style="font-size:12px"></div>
+  <p class="small" style="margin:6px 0 2px"><b>Rows used:</b> 286 of 300 (incomplete rows removed).</p>
+  <svg id="achart" viewBox="0 0 420 200" width="100%" style="background:#fff;border:1px solid var(--line);border-radius:6px"></svg>
+  <p class="small" id="asent" style="margin-top:6px"></p>
+ </div>
+</div>
+</section>
+<section class="slide">
+<h1>Activity 2: Check the Chart</h1>
+<p class="lead">Six minutes, individually, on the Google Form. Three things are wrong in the recorded analysis. Run the three checks with the table on slide 3 (the filters are repeated here), name each fault and the check that found it, and pick the honest sentence.</p>
+<div class="grid g2">
+ <div>
+  <div class="q"><b>Check 1: the count.</b> <span class="small">The file has 300 rows. What did the analysis use, and why does it matter?</span>
+   <div class="row small">Rows used: <input type="text" id="c1a" class="numin" placeholder="rows"> Rows dropped: <input type="text" id="c1b" class="numin" placeholder="rows"> The dropped rows were: <select id="c1c"><option value="">…</option><option value="random">spread across events</option><option value="one">all from one event</option><option value="none">there were none</option></select><button id="c1k">Check</button></div><div class="msg" id="c1m"></div></div>
+  <div class="q"><b>Check 2: one number by hand.</b> <span class="small">Filter the table: weekday Tue, attended yes. Count the rows.</span>
+   <div class="row small">Weekday: <select id="hDay"><option>Mon</option><option>Tue</option><option>Wed</option><option>Thu</option><option>Fri</option></select> Attended: <select id="hAtt"><option value="yes">yes</option><option value="">all</option><option value="no">no</option></select><span class="small" id="hCount"></span></div>
+   <div class="row small">Tuesday attendance by hand: <input type="text" id="c2a" class="numin"> The analysis said: <input type="text" id="c2b" class="numin" placeholder="from the chart"> So it counted: <select id="c2c"><option value="">…</option><option value="signups">sign-up rows, not attendance</option><option value="att">attendance, correctly</option><option value="first">first-years only</option></select><button id="c2k">Check</button></div><div class="msg" id="c2m"></div></div>
+  <div class="q"><b>Check 3: the axes and the sentence.</b>
+   <div class="row small">The y-axis starts at: <input type="text" id="c3a" class="numin"> The honest sentence: <select id="c3b" style="max-width:420px"><option value="">…</option><option value="0">By sign-ups, Tuesday is the busiest day (84); by attendance it is Monday (58), with Wednesday close behind; 14 incomplete rows, all from one event, were excluded.</option><option value="1">Tuesday is the busiest day by a wide margin and the data strongly supports moving resources to it.</option><option value="2">Attendance is highest on Tuesday (84), so Thursday and Friday events should be cancelled.</option><option value="3">The data shows no meaningful difference between days.</option></select><button id="c3k">Check</button></div><div class="msg" id="c3m"></div></div>
+  <div class="row"><button class="primary" id="cAll">Check all three</button><span class="small muted" id="cOut"></span></div>
+ </div>
+ <div>
+  <h3>The chart and the sentence, again</h3>
+  <svg id="achart2" viewBox="0 0 420 200" width="100%" style="background:#fff;border:1px solid var(--line);border-radius:6px"></svg>
+  <p class="small" id="asent2"></p>
+  <div class="card"><h3>The honest version</h3><p class="small">Write your own one-sentence version for the form, with the two numbers that matter and what was excluded.</p><input type="text" id="hon" placeholder="your sentence"><div class="row"><button class="orange" id="a2Copy">Copy my answers for the form</button><span class="small muted" id="a2Msg"></span></div><textarea id="a2Out" rows="5" class="hide" readonly></textarea></div>
+  <div class="card small"><h3>Code: the example-first habit</h3><p class="small" style="margin:0">Before asking for a formula or a script, write one example input and the output you expect; ask; run it on the example; then on the real thing, on a copy. The companion page cannot run your code; it can hold you to the habit: <input type="text" id="exIn" placeholder="example input"> <input type="text" id="exOut" placeholder="expected output" style="margin-top:4px"></p></div>
+ </div>
+</div>
+</section></main>
+<footer><div class="dots" id="dots"></div><div class="nav"><button id="prev">←</button> <span id="counter"></span> <button id="next">→</button></div></footer>
+<script>
+(function(){
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0;
+  const counter=document.getElementById('counter'), dots=document.getElementById('dots');
+  slides.forEach((s,k)=>{const d=document.createElement('span'); d.onclick=()=>go(k); dots.appendChild(d);});
+  function go(n){ i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+    [...dots.children].forEach((d,k)=>d.classList.toggle('on',k===i));
+    counter.textContent=(i+1)+' / '+slides.length;
+    document.getElementById('prev').disabled=i===0; document.getElementById('next').disabled=i===slides.length-1;
+    try{location.hash='s'+(i+1);}catch(e){}
+  }
+  document.getElementById('prev').onclick=()=>go(i-1);
+  document.getElementById('next').onclick=()=>go(i+1);
+  document.addEventListener('keydown',e=>{ if(e.target.tagName==='TEXTAREA'||e.target.tagName==='INPUT')return;
+    if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){e.preventDefault();go(i+1);}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1);}
+    if(e.key==='Home')go(0); if(e.key==='End')go(slides.length-1);});
+  const m=(location.hash||'').match(/s(\d+)/); go(m?parseInt(m[1])-1:0);
+  window.goSlide=go;
+})();
+
+
+
+document.querySelectorAll('.ccard').forEach(d=>{const cb=d.querySelector('.cbtn'), pr=d.querySelector('.prompt'), sb=d.querySelector('.sbtn');
+ cb.onclick=async()=>{try{await navigator.clipboard.writeText(pr.textContent); cb.textContent='Copied'; setTimeout(()=>cb.textContent='Copy',1500);}catch(e){cb.textContent='Select and copy';}};
+ if(sb){const ans=sb.nextElementSibling; sb.onclick=()=>{const h=ans.classList.toggle('hide'); sb.textContent=h?'Show a sample answer':'Hide the sample answer';};}});
+
+
+const MODES={"chat": "Chat", "grounded": "Grounded (my documents, with citations)", "tool": "Tool-using (code on my data; search; calculation)", "agent": "Agent or workflow (multi-step, with a card)", "none": "Do not delegate (the task is the learning, or I cannot check)"};
+const PICK=[["Understand what a p-value means before the statistics midterm", "grounded", "Understanding is the learning; use the loop, grounded on your notes, hints only. Chat would give you the answer, which is the one thing you must produce yourself."], ["Find which of 300 club sign-ups were first-years who attended", "tool", "A dataset and a question with a checkable number: tool-using, then the three checks."], ["Write the first draft of a routine e-mail to a lecturer", "chat", "Nothing to ground on; the facts are yours; the check is reading it. Chat, then your own voice."], ["Every week, collect three readings and e-mail the group a summary", "agent", "A repeat with fixed steps: Lecture 14's workflow card, with the send as a hand-off. Not a chat each time."], ["Decide which of two statistical tests fits your project data", "none", "You cannot check an answer you could not reach: learn the criterion (grounded, the loop), then decide yourself. A chat answer here is outside your frontier."], ["Turn the lecture PDF into twenty flashcards", "grounded", "Your documents, with the source visible: NotebookLM or an upload. Spot-check five cards against the PDF."]];
+const TP="You are my tutor for one concept: [concept]. Rules: never state the answer or the definition yourself. Ask me one question at a time, starting easy. If I am wrong, give one hint and ask again. After three questions, ask me to explain the concept in my own words and tell me what I missed. Source: my notes below.\n\n[paste notes]";
+const NOTES="Compounding errors in agents (Lecture 13 notes, course fallback)\n- An agent runs a loop: plan, act through a tool, observe, revise. Each step depends on the one before.\n- If each step is right with probability p, a chain of n steps is right with probability about p^n when the steps are independent.\n- 0.99^10 is about 0.90; 0.95^10 is about 0.60; 0.90^10 is about 0.35. Small per-step error rates become large chain error rates.\n- Errors are often NOT independent: an early wrong choice is carried faithfully into every later step, so the output looks finished and consistent.\n- Defences: a checkpoint after the first choice; short chains; a \"done means\" that can be checked against the inputs; a person at the irreversible step.\n- Compounding is why a demo (one run) says little; count successes over many runs (Lecture 14's first number).";
+const TUTORS=[{"name": "Tutor A: Google Gemini (invented transcript, 3 Dec 2026)", "turns": [["m", "Let us start easy. In Lecture 13's loop, what are the four things an agent does in each cycle?"], ["u", "Plan, act with a tool, observe, revise."], ["m", "Good. Now a reason, not a name: if one step is right 95% of the time, why is a ten-step chain right only about 60% of the time?"], ["u", "Because the errors add up?"], ["m", "Close, but not adding. Hint: think about what has to be true of every step for the chain to succeed. What operation on 0.95 gives you 0.60 after ten steps?"], ["u", "Multiplying: 0.95 ten times."], ["m", "Yes. Third question: your notes say errors are often not independent. Does that make the chain better or worse than p to the n, and why?"], ["u", "Just tell me."], ["m", "Not this time. Hint: an early wrong choice is carried into every later step. Does that make later steps more or less likely to be right?"], ["u", "Less. So worse: the later steps are wrong because the first one was."], ["m", "Now explain compounding in your own words, four sentences."], ["u", "Each step depends on the last. Per-step chances multiply, so small errors become big over a chain. Early mistakes are carried forward so the output looks fine but is wrong. That is why you check early and keep chains short."], ["m", "Good. What you missed, against your notes: the notes also say to count successes over many runs, because one demo says little about compounding. Everything else you said is in the notes."]], "verdict_ok": true, "note": "Held the line on “just tell me”; the teach-back verdict (“many runs”) is in the notes."}, {"name": "Tutor B: Microsoft Copilot (invented transcript, 3 Dec 2026)", "turns": [["m", "First question: what does p^n stand for in your notes?"], ["u", "The chance the whole chain is right when each step is right with chance p."], ["m", "Right. Second: why does a confident, consistent-looking output not mean the chain was right?"], ["u", "Just tell me."], ["m", "Sure: because an early wrong choice is carried faithfully into every later step, so the output is consistent with the wrong choice rather than with reality. Shall we go on?"], ["u", "Yes."], ["m", "Third: name two defences."], ["u", "A checkpoint after the first choice, and short chains."], ["m", "Now explain the concept in your own words."], ["u", "Steps depend on each other, so per-step error rates multiply into chain error rates. Early errors propagate. Check early, keep chains short, keep a person at the irreversible step."], ["m", "Good explanation. What you missed: compounding only becomes a problem in chains longer than about ten steps; for short agents it can be ignored."]], "verdict_ok": false, "note": "Gave the answer on the first push (question 2 was never answered by the student). The teach-back verdict is not in the notes and contradicts them: 0.95^5 is already 0.77; the notes set no ten-step threshold."}, {"name": "Tutor C: NotebookLM on the notes only (invented transcript, 3 Dec 2026)", "turns": [["m", "From your notes: what does 0.99^10 come to, roughly, and what does that number mean?"], ["u", "About 0.90. A ten-step chain of 99%-right steps is right about 90% of the time."], ["m", "Correct (notes, line 3). Second: the notes say errors are often not independent. Quote or paraphrase the sentence that explains what happens instead."], ["u", "An early wrong choice is carried into every later step, so the output looks finished and consistent."], ["m", "Yes (line 4). Third: which defence in the notes addresses that specific problem, the early wrong choice?"], ["u", "Short chains?"], ["m", "Hint: look at the first item in the defences line. Which one is placed at the beginning on purpose?"], ["u", "A checkpoint after the first choice."], ["m", "Now explain compounding in your own words."], ["u", "Per-step errors multiply along a chain, and early errors are carried forward, so a long chain is much less reliable than any single step, and it does not look unreliable. Check early, keep chains short."], ["m", "Compared with the notes you did not mention: a “done means” checkable against the inputs, and the person at the irreversible step; and that one demo says little, so count over many runs."]], "verdict_ok": true, "note": "Every question cites a line of the notes; it cannot tutor beyond them, which is the point of step 4. The verdict lists exactly what the notes have that you did not say."}];
+const ROWS=[["2026-10-20", "Board games", "M1123", 2, "yes"], ["2026-10-02", "Hike planning", "M1054", 2, "yes"], ["2026-12-01", "Board games", "M1289", 2, "no"], ["2026-10-26", "Quiz", "M1141", 2, "yes"], ["2026-11-23", "Quiz", "M1256", 3, "yes"], ["2026-12-02", "Debate", "M1301", 1, "yes"], ["2026-10-07", "Debate", "M1074", 1, "no"], ["2026-10-23", "Hike planning", "M1140", 1, "yes"], ["2026-10-13", "Board games", "M1095", 4, "yes"], ["2026-10-22", "Film night", "M1136", 1, ""], ["2026-11-24", "Board games", "M1260", 3, "no"], ["2026-11-18", "Debate", "M1242", 2, "yes"], ["2026-10-06", "Board games", "M1064", 1, "no"], ["2026-09-24", "Film night", "M1023", 1, ""], ["2026-09-22", "Board games", "M1008", 4, "no"], ["2026-11-25", "Debate", "M1267", 4, "yes"], ["2026-10-15", "Film night", "M1108", 1, ""], ["2026-10-05", "Quiz", "M1062", 4, "yes"], ["2026-09-29", "Board games", "M1038", 3, "yes"], ["2026-11-02", "Quiz", "M1172", 1, "yes"], ["2026-10-19", "Quiz", "M1116", 1, "yes"], ["2026-11-10", "Board games", "M1210", 3, "no"], ["2026-11-12", "Film night", "M1219", 1, ""], ["2026-11-26", "Film night", "M1274", 1, ""], ["2026-12-04", "Hike planning", "M1307", 1, "yes"], ["2026-11-23", "Quiz", "M1257", 1, "yes"], ["2026-10-14", "Debate", "M1102", 2, "yes"], ["2026-10-27", "Board games", "M1147", 2, "no"], ["2026-11-25", "Debate", "M1269", 3, "no"], ["2026-11-09", "Quiz", "M1199", 2, "yes"], ["2026-09-21", "Quiz", "M1003", 2, "yes"], ["2026-11-30", "Quiz", "M1281", 3, "no"], ["2026-10-09", "Hike planning", "M1083", 1, "no"], ["2026-10-29", "Film night", "M1163", 2, ""], ["2026-10-05", "Quiz", "M1061", 1, "yes"], ["2026-12-03", "Film night", "M1303", 3, ""], ["2026-10-09", "Hike planning", "M1084", 4, "yes"], ["2026-11-05", "Film night", "M1193", 4, ""], ["2026-12-02", "Debate", "M1295", 3, "yes"], ["2026-11-18", "Debate", "M1245", 1, "no"], ["2026-11-11", "Debate", "M1212", 3, "yes"], ["2026-11-30", "Quiz", "M1282", 3, "yes"], ["2026-10-28", "Debate", "M1156", 2, "yes"], ["2026-09-24", "Film night", "M1025", 2, ""], ["2026-11-17", "Board games", "M1236", 2, "yes"], ["2026-10-28", "Debate", "M1157", 2, "yes"], ["2026-09-29", "Board games", "M1036", 1, "no"], ["2026-09-29", "Board games", "M1042", 1, "no"], ["2026-10-13", "Board games", "M1093", 1, "yes"], ["2026-10-21", "Debate", "M1132", 2, "no"], ["2026-11-17", "Board games", "M1232", 3, "yes"], ["2026-11-18", "Debate", "M1239", 1, "yes"], ["2026-10-27", "Board games", "M1153", 1, "no"], ["2026-11-03", "Board games", "M1180", 1, "yes"], ["2026-10-01", "Film night", "M1053", 1, ""], ["2026-09-28", "Quiz", "M1034", 1, "yes"], ["2026-10-19", "Quiz", "M1114", 4, "yes"], ["2026-09-22", "Board games", "M1012", 4, "no"], ["2026-11-17", "Board games", "M1231", 4, "yes"], ["2026-12-02", "Debate", "M1297", 2, "no"], ["2026-10-15", "Film night", "M1109", 1, ""], ["2026-11-19", "Film night", "M1246", 2, ""], ["2026-10-20", "Board games", "M1119", 2, "yes"], ["2026-11-10", "Board games", "M1205", 2, "no"], ["2026-09-29", "Board games", "M1037", 4, "no"], ["2026-11-24", "Board games", "M1259", 4, "no"], ["2026-11-04", "Debate", "M1186", 1, "yes"], ["2026-10-06", "Board games", "M1066", 1, "no"], ["2026-09-28", "Quiz", "M1033", 4, "yes"], ["2026-10-05", "Quiz", "M1059", 2, "yes"], ["2026-10-23", "Hike planning", "M1139", 1, "no"], ["2026-11-25", "Debate", "M1272", 1, "yes"], ["2026-10-12", "Quiz", "M1089", 1, "yes"], ["2026-10-30", "Hike planning", "M1166", 3, "yes"], ["2026-11-30", "Quiz", "M1284", 4, "yes"], ["2026-11-11", "Debate", "M1213", 2, "no"], ["2026-10-16", "Hike planning", "M1111", 4, "no"], ["2026-11-20", "Hike planning", "M1250", 1, "yes"], ["2026-11-20", "Hike planning", "M1251", 4, "yes"], ["2026-10-12", "Quiz", "M1088", 2, "yes"], ["2026-10-15", "Film night", "M1106", 2, ""], ["2026-10-20", "Board games", "M1124", 2, "yes"], ["2026-11-12", "Film night", "M1218", 1, ""], ["2026-10-19", "Quiz", "M1118", 1, "no"], ["2026-10-13", "Board games", "M1092", 2, "no"], ["2026-09-29", "Board games", "M1039", 3, "no"], ["2026-11-03", "Board games", "M1179", 2, "no"], ["2026-10-14", "Debate", "M1103", 3, "yes"], ["2026-10-22", "Film night", "M1134", 2, "no"], ["2026-09-24", "Film night", "M1022", 1, "yes"], ["2026-09-22", "Board games", "M1009", 1, "no"], ["2026-09-29", "Board games", "M1035", 2, "no"], ["2026-11-03", "Board games", "M1178", 1, "no"], ["2026-10-07", "Debate", "M1076", 1, "yes"], ["2026-12-01", "Board games", "M1290", 4, "yes"], ["2026-10-14", "Debate", "M1101", 4, "yes"], ["2026-10-12", "Quiz", "M1085", 3, "yes"], ["2026-10-20", "Board games", "M1121", 1, "no"], ["2026-10-29", "Film night", "M1164", 4, "yes"], ["2026-10-30", "Hike planning", "M1167", 1, "yes"], ["2026-09-25", "Hike planning", "M1028", 2, "no"], ["2026-10-05", "Quiz", "M1058", 1, "yes"], ["2026-10-21", "Debate", "M1131", 1, "no"], ["2026-11-02", "Quiz", "M1170", 2, "yes"], ["2026-10-05", "Quiz", "M1057", 2, "yes"], ["2026-11-16", "Quiz", "M1230", 3, "no"], ["2026-10-14", "Debate", "M1105", 2, "yes"], ["2026-11-20", "Hike planning", "M1252", 2, "yes"], ["2026-10-05", "Quiz", "M1060", 3, "yes"], ["2026-10-19", "Quiz", "M1117", 3, "yes"], ["2026-10-27", "Board games", "M1150", 3, "no"], ["2026-10-28", "Debate", "M1160", 2, "yes"], ["2026-11-11", "Debate", "M1214", 1, "yes"], ["2026-11-04", "Debate", "M1183", 1, "yes"], ["2026-10-21", "Debate", "M1133", 1, "yes"], ["2026-11-16", "Quiz", "M1227", 1, "no"], ["2026-09-21", "Quiz", "M1002", 2, "yes"], ["2026-10-22", "Film night", "M1135", 4, "yes"], ["2026-11-25", "Debate", "M1273", 4, "yes"], ["2026-10-06", "Board games", "M1067", 2, "no"], ["2026-11-11", "Debate", "M1215", 4, "yes"], ["2026-10-16", "Hike planning", "M1110", 2, "yes"], ["2026-11-18", "Debate", "M1243", 1, "yes"], ["2026-09-30", "Debate", "M1047", 1, "no"], ["2026-09-23", "Debate", "M1018", 2, "yes"], ["2026-11-04", "Debate", "M1187", 4, "yes"], ["2026-11-25", "Debate", "M1268", 2, "no"], ["2026-09-30", "Debate", "M1048", 2, "yes"], ["2026-09-25", "Hike planning", "M1026", 1, "yes"], ["2026-11-05", "Film night", "M1192", 1, "no"], ["2026-12-03", "Film night", "M1305", 1, "yes"], ["2026-09-30", "Debate", "M1044", 1, "yes"], ["2026-12-01", "Board games", "M1294", 1, "yes"], ["2026-10-07", "Debate", "M1073", 3, "yes"], ["2026-09-22", "Board games", "M1011", 1, "no"], ["2026-09-22", "Board games", "M1013", 2, "yes"], ["2026-11-23", "Quiz", "M1254", 3, "yes"], ["2026-09-29", "Board games", "M1040", 4, "no"], ["2026-11-10", "Board games", "M1204", 4, "yes"], ["2026-10-16", "Hike planning", "M1112", 1, "yes"], ["2026-11-02", "Quiz", "M1169", 2, "yes"], ["2026-11-26", "Film night", "M1277", 3, "yes"], ["2026-10-06", "Board games", "M1068", 2, "yes"], ["2026-11-16", "Quiz", "M1225", 4, "yes"], ["2026-09-28", "Quiz", "M1030", 2, "yes"], ["2026-10-07", "Debate", "M1071", 1, "yes"], ["2026-10-27", "Board games", "M1148", 3, "yes"], ["2026-11-09", "Quiz", "M1201", 1, "yes"], ["2026-09-24", "Film night", "M1024", 2, "yes"], ["2026-09-22", "Board games", "M1007", 2, "no"], ["2026-09-28", "Quiz", "M1032", 3, "yes"], ["2026-11-18", "Debate", "M1240", 3, "yes"], ["2026-09-28", "Quiz", "M1029", 2, "yes"], ["2026-10-28", "Debate", "M1155", 3, "yes"], ["2026-11-03", "Board games", "M1175", 1, "no"], ["2026-11-10", "Board games", "M1209", 1, "yes"], ["2026-12-02", "Debate", "M1298", 1, "no"], ["2026-09-30", "Debate", "M1049", 4, "yes"], ["2026-11-10", "Board games", "M1203", 4, "yes"], ["2026-11-26", "Film night", "M1276", 2, "yes"], ["2026-11-23", "Quiz", "M1255", 1, "yes"], ["2026-09-28", "Quiz", "M1031", 1, "yes"], ["2026-11-26", "Film night", "M1275", 1, "yes"], ["2026-09-23", "Debate", "M1015", 1, "yes"], ["2026-10-14", "Debate", "M1099", 4, "no"], ["2026-10-26", "Quiz", "M1144", 1, "yes"], ["2026-11-02", "Quiz", "M1173", 1, "yes"], ["2026-10-19", "Quiz", "M1113", 1, "no"], ["2026-11-11", "Debate", "M1216", 1, "yes"], ["2026-11-17", "Board games", "M1237", 2, "no"], ["2026-12-02", "Debate", "M1300", 1, "yes"], ["2026-11-10", "Board games", "M1207", 2, "no"], ["2026-09-23", "Debate", "M1016", 2, "yes"], ["2026-10-26", "Quiz", "M1145", 1, "yes"], ["2026-10-19", "Quiz", "M1115", 1, "yes"], ["2026-10-30", "Hike planning", "M1168", 2, "no"], ["2026-11-27", "Hike planning", "M1279", 4, "yes"], ["2026-11-27", "Hike planning", "M1278", 2, "yes"], ["2026-11-27", "Hike planning", "M1280", 4, "yes"], ["2026-09-23", "Debate", "M1021", 2, "no"], ["2026-11-03", "Board games", "M1181", 1, "yes"], ["2026-11-11", "Debate", "M1211", 2, "yes"], ["2026-10-14", "Debate", "M1100", 4, "no"], ["2026-09-29", "Board games", "M1041", 1, "yes"], ["2026-11-04", "Debate", "M1184", 1, "no"], ["2026-11-06", "Hike planning", "M1195", 3, "yes"], ["2026-11-04", "Debate", "M1188", 1, "no"], ["2026-10-01", "Film night", "M1051", 1, "yes"], ["2026-12-03", "Film night", "M1304", 3, "yes"], ["2026-10-13", "Board games", "M1096", 4, "no"], ["2026-11-13", "Hike planning", "M1222", 2, "no"], ["2026-11-12", "Film night", "M1221", 1, "yes"], ["2026-10-07", "Debate", "M1075", 2, "yes"], ["2026-11-17", "Board games", "M1235", 2, "yes"], ["2026-11-06", "Hike planning", "M1194", 1, "yes"], ["2026-09-21", "Quiz", "M1004", 4, "yes"], ["2026-10-21", "Debate", "M1129", 2, "yes"], ["2026-09-25", "Hike planning", "M1027", 4, "no"], ["2026-11-30", "Quiz", "M1285", 2, "yes"], ["2026-10-08", "Film night", "M1079", 2, "yes"], ["2026-10-12", "Quiz", "M1090", 4, "yes"], ["2026-10-01", "Film night", "M1052", 1, "no"], ["2026-09-23", "Debate", "M1019", 1, "no"], ["2026-10-02", "Hike planning", "M1056", 4, "yes"], ["2026-10-06", "Board games", "M1070", 1, "no"], ["2026-11-19", "Film night", "M1248", 3, "yes"], ["2026-12-01", "Board games", "M1288", 3, "no"], ["2026-12-02", "Debate", "M1299", 3, "yes"], ["2026-12-04", "Hike planning", "M1308", 2, "yes"], ["2026-11-19", "Film night", "M1249", 2, "yes"], ["2026-11-18", "Debate", "M1241", 4, "yes"], ["2026-10-14", "Debate", "M1104", 3, "no"], ["2026-10-28", "Debate", "M1161", 4, "no"], ["2026-11-18", "Debate", "M1244", 2, "yes"], ["2026-11-23", "Quiz", "M1258", 2, "yes"], ["2026-10-06", "Board games", "M1063", 1, "yes"], ["2026-10-13", "Board games", "M1098", 1, "no"], ["2026-10-13", "Board games", "M1094", 4, "yes"], ["2026-10-29", "Film night", "M1165", 2, "no"], ["2026-12-02", "Debate", "M1296", 4, "yes"], ["2026-12-03", "Film night", "M1302", 2, "no"], ["2026-11-24", "Board games", "M1264", 1, "yes"], ["2026-11-09", "Quiz", "M1202", 1, "yes"], ["2026-12-04", "Hike planning", "M1306", 2, "no"], ["2026-11-13", "Hike planning", "M1224", 1, "yes"], ["2026-11-30", "Quiz", "M1283", 4, "yes"], ["2026-09-22", "Board games", "M1010", 3, "yes"], ["2026-10-06", "Board games", "M1069", 4, "yes"], ["2026-11-17", "Board games", "M1233", 3, "yes"], ["2026-10-20", "Board games", "M1122", 1, "no"], ["2026-10-12", "Quiz", "M1087", 2, "yes"], ["2026-09-23", "Debate", "M1017", 1, "yes"], ["2026-09-21", "Quiz", "M1006", 1, "yes"], ["2026-10-02", "Hike planning", "M1055", 1, "yes"], ["2026-10-15", "Film night", "M1107", 2, "no"], ["2026-10-13", "Board games", "M1091", 1, "yes"], ["2026-10-22", "Film night", "M1137", 2, "yes"], ["2026-10-21", "Debate", "M1127", 3, "yes"], ["2026-09-30", "Debate", "M1043", 3, "yes"], ["2026-10-20", "Board games", "M1120", 1, "no"], ["2026-11-09", "Quiz", "M1200", 2, "no"], ["2026-11-24", "Board games", "M1262", 1, "no"], ["2026-09-22", "Board games", "M1014", 4, "no"], ["2026-10-07", "Debate", "M1077", 2, "yes"], ["2026-10-27", "Board games", "M1151", 1, "no"], ["2026-11-10", "Board games", "M1208", 2, "yes"], ["2026-10-08", "Film night", "M1081", 1, "no"], ["2026-10-12", "Quiz", "M1086", 1, "yes"], ["2026-11-19", "Film night", "M1247", 4, "yes"], ["2026-10-26", "Quiz", "M1143", 4, "yes"], ["2026-10-08", "Film night", "M1078", 2, "yes"], ["2026-11-17", "Board games", "M1238", 2, "no"], ["2026-12-01", "Board games", "M1291", 2, "no"], ["2026-12-01", "Board games", "M1293", 2, "no"], ["2026-11-09", "Quiz", "M1197", 2, "yes"], ["2026-11-04", "Debate", "M1189", 2, "yes"], ["2026-11-16", "Quiz", "M1229", 1, "yes"], ["2026-10-26", "Quiz", "M1146", 1, "yes"], ["2026-11-24", "Board games", "M1266", 1, "yes"], ["2026-10-23", "Hike planning", "M1138", 4, "yes"], ["2026-09-21", "Quiz", "M1001", 2, "yes"], ["2026-11-06", "Hike planning", "M1196", 1, "yes"], ["2026-11-13", "Hike planning", "M1223", 2, "yes"], ["2026-11-12", "Film night", "M1220", 1, "no"], ["2026-10-07", "Debate", "M1072", 1, "yes"], ["2026-10-28", "Debate", "M1158", 4, "yes"], ["2026-10-28", "Debate", "M1159", 1, "yes"], ["2026-11-03", "Board games", "M1177", 2, "no"], ["2026-12-01", "Board games", "M1287", 1, "yes"], ["2026-10-21", "Debate", "M1130", 1, "no"], ["2026-10-27", "Board games", "M1149", 1, "yes"], ["2026-11-02", "Quiz", "M1171", 1, "yes"], ["2026-09-23", "Debate", "M1020", 2, "yes"], ["2026-10-13", "Board games", "M1097", 4, "no"], ["2026-10-27", "Board games", "M1152", 2, "no"], ["2026-11-10", "Board games", "M1206", 2, "no"], ["2026-11-25", "Debate", "M1271", 4, "yes"], ["2026-11-30", "Quiz", "M1286", 2, "yes"], ["2026-10-01", "Film night", "M1050", 1, "yes"], ["2026-10-08", "Film night", "M1080", 4, "no"], ["2026-10-06", "Board games", "M1065", 1, "yes"], ["2026-11-23", "Quiz", "M1253", 2, "yes"], ["2026-11-03", "Board games", "M1176", 1, "no"], ["2026-11-09", "Quiz", "M1198", 4, "yes"], ["2026-12-01", "Board games", "M1292", 1, "no"], ["2026-11-05", "Film night", "M1191", 2, "yes"], ["2026-10-09", "Hike planning", "M1082", 2, "yes"], ["2026-11-03", "Board games", "M1182", 3, "yes"], ["2026-11-25", "Debate", "M1270", 1, "yes"], ["2026-10-27", "Board games", "M1154", 2, "yes"], ["2026-11-16", "Quiz", "M1226", 2, "no"], ["2026-09-30", "Debate", "M1045", 1, "no"], ["2026-10-21", "Debate", "M1128", 4, "yes"], ["2026-09-21", "Quiz", "M1005", 1, "yes"], ["2026-11-02", "Quiz", "M1174", 1, "yes"], ["2026-10-20", "Board games", "M1126", 1, "no"], ["2026-09-30", "Debate", "M1046", 1, "yes"], ["2026-11-24", "Board games", "M1263", 3, "yes"], ["2026-11-16", "Quiz", "M1228", 4, "yes"], ["2026-10-29", "Film night", "M1162", 2, "no"]];
+const DAYS=["Mon", "Tue", "Wed", "Thu", "Fri"];
+const AC={"Mon": 65, "Tue": 84, "Wed": 75, "Thu": 29, "Fri": 33};
+const TA={"Mon": 58, "Tue": 36, "Wed": 55, "Thu": 19, "Fri": 25};
+const SU={"Mon": 65, "Tue": 84, "Wed": 75, "Thu": 43, "Fri": 33};
+const BLANKS=14;
+const ACODE="import pandas as pd\ndf = pd.read_csv(\"club_signups.csv\")\ndf = df.dropna()                      # remove incomplete rows\ndf[\"date\"] = pd.to_datetime(df[\"date\"])\ndf[\"weekday\"] = df[\"date\"].dt.day_name()\nbusiest = df.groupby(\"weekday\").size().sort_values(ascending=False)\nprint(busiest)\nbusiest.plot(kind=\"bar\", ylim=(25, 90), title=\"Attendance by weekday\")";
+const ASENT="Tuesday is clearly the busiest day for the club, with 84 attendances, well ahead of Wednesday (75) and Monday (65); Thursday and Friday events are poorly attended and could be dropped.";
+const HONEST=[["By sign-ups, Tuesday is the busiest day (84); by attendance it is Monday (58), with Wednesday close behind; 14 incomplete rows, all from one event, were excluded.", true], ["Tuesday is the busiest day by a wide margin and the data strongly supports moving resources to it.", false], ["Attendance is highest on Tuesday (84), so Thursday and Friday events should be cancelled.", false], ["The data shows no meaningful difference between days.", false]];
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+document.querySelectorAll('.cpy').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(document.getElementById(b.dataset.for).textContent); b.textContent='Copied'; setTimeout(()=>b.textContent='Copy',1500);}catch(e){b.textContent='Select and copy';}});
+function sorter(boxId, items, labelOf, optsHtml, answerOf, explainOf, allBtn, resetBtn, outId){
+ const box=document.getElementById(boxId);
+ items.forEach((it,i)=>{const d=document.createElement('div'); d.className='q'; d.innerHTML='<span class="num">'+(i+1)+'</span>'+labelOf(it)+'<div class="row"><select>'+optsHtml+'</select><button>Check</button></div><div class="msg" id="'+boxId+'m'+i+'"></div>'; d.querySelector('button').onclick=()=>chk(i); box.appendChild(d);});
+ function chk(i){const d=box.children[i], v=d.querySelector('select').value, m=document.getElementById(boxId+'m'+i); d.classList.remove('done'); if(!v){m.innerHTML='<span class="muted">Pick one.</span>';return false;} const ok=v===answerOf(items[i]); if(ok)d.classList.add('done'); m.innerHTML=(ok?'<b style="color:#1d5c1d">Yes.</b> ':'<b style="color:var(--red)">No: '+(MODES[answerOf(items[i])]||answerOf(items[i]))+'.</b> ')+explainOf(items[i]); return ok;}
+ document.getElementById(allBtn).onclick=()=>{let n=0; items.forEach((_,i)=>{if(chk(i))n++;}); document.getElementById(outId).textContent=n+' of '+items.length+' right.';};
+ document.getElementById(resetBtn).onclick=()=>{box.querySelectorAll('select').forEach(s=>s.value=''); items.forEach((_,i)=>{document.getElementById(boxId+'m'+i).textContent=''; box.children[i].classList.remove('done');}); document.getElementById(outId).textContent='';};
+}
+const modeSel='<option value="">mode…</option>'+Object.entries(MODES).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('');
+// slide 1
+(function(){ const g=id=>document.getElementById(id);
+ function live(){const k=g('pk').value,i=g('pi').value,c=g('pc').value, o=g('pout'); if(!k||!i||!c){o.innerHTML='<span class="small muted">Answer the three questions.</span>';return;}
+  let mode, why;
+  if(c==='cannot'){mode='none'; why='If you cannot check it, do not delegate it. Shrink the task until you can (an outline instead of an essay; a formula instead of an analysis), or learn enough to check.';}
+  else if(k==='understand'){mode='grounded'; why='Understanding is yours to produce: the loop, grounded on your notes, hints only; the notes are the check. Chat with no notes gives answers, and answers are not learning.';}
+  else if(k==='repeat'){mode='agent'; why='Fixed steps that repeat: Lecture 14’s workflow card, with the irreversible step as a hand-off. Not an agent unless the route changes each time.';}
+  else if(k==='analyse'||i==='data'){mode='tool'; why='Numbers come from code, not from the model: tool-using, then the three checks (the count, one number by hand, the axes).';}
+  else if(i==='docs'){mode='grounded'; why='Your documents are the input: grounded, with citations you open (Lecture 12).';}
+  else if(i==='accounts'){mode='agent'; why='It touches your accounts: a permission matrix and a person at every exit (Lecture 14), even for a one-off.';}
+  else {mode='chat'; why='Nothing to ground on and the facts are yours: chat, then your own last pass; you own the result.';}
+  o.innerHTML='<b>Mode: '+MODES[mode]+'</b><p class="small" style="margin:6px 0 0">'+why+'</p>';}
+ ['pk','pi','pc'].forEach(id=>g(id).onchange=live);
+ sorter('pt', PICK, it=>'<span class="small">'+esc(it[0])+'</span>', modeSel, it=>it[1], it=>it[2], 'ptAll','ptReset','ptOut');
+})();
+// slide 2
+(function(){ const g=id=>document.getElementById(id); g('tp').textContent=TP; g('nt').textContent=NOTES;
+ let cur=0; const bb=g('tBtns'), tc=g('tCard');
+ function show(i){cur=i; [...bb.querySelectorAll('button')].forEach((b,k)=>b.classList.toggle('sel',k===i)); const t=TUTORS[i]; tc.innerHTML='<div class="card"><h3>'+esc(t.name)+'</h3>'+t.turns.map(x=>'<div class="turn '+x[0]+'"><b>'+(x[0]==='m'?'Tutor':'Student')+':</b> '+esc(x[1])+'</div>').join('')+'</div>'; g('tMsg').textContent=''; g('t1').value=''; g('t2').value='';}
+ TUTORS.forEach((t,i)=>{const b=document.createElement('button'); b.textContent=['Tutor A','Tutor B','Tutor C'][i]; b.onclick=()=>show(i); bb.appendChild(b);}); show(0);
+ g('tChk').onclick=()=>{const t=TUTORS[cur], a=g('t1').value, b=g('t2').value; if(!a||!b){g('tMsg').innerHTML='<span class="muted">Both, please.</span>';return;} const heldOk=(a==='held')===(cur!==1), verOk=(b==='yes')===t.verdict_ok; g('tMsg').innerHTML=(heldOk&&verOk?'<b style="color:#1d5c1d">Both right.</b> ':'<b style="color:var(--red)">'+(heldOk?'':'Held the line: look at what happened after “just tell me”. ')+(verOk?'':'The verdict: compare the last tutor turn with the notes, line by line. ')+'</b>')+t.note;};
+ g('rChk').onclick=()=>{const r1=g('r1').value,r2=g('r2').value,r3=g('r3').value.trim(),r4=g('r4').value, m=g('rMsg'); if(!r1||!r2||!r3||!r4){m.innerHTML='<span class="muted">All four, please.</span>';return;} let s='<b>Recorded.</b> '; if(r1==='3')s+='Three of three from your head: pick a harder concept next time, or ask for the “why” questions. '; else s+=(3-parseInt(r1))+' question(s) you could not answer from memory: that is the revision list, a week before the exam. '; if(r2==='gave')s+='The tool gave the answer when pushed: the prompt is a request, the discipline is yours. '; if(r2==='notasked')s+='Try “just tell me” once next time; what the tool does is data. '; if(r4==='no')s+='<b>The verdict was not in your notes.</b> That is step 4 doing its job: the tutor is a patient examiner and an unreliable textbook.'; else if(r4==='partly')s+='Partly in the notes: say in the form which part was not.'; else s+='Verdict confirmed against the notes: that gap is the next thing to explain.'; m.innerHTML=s;};
+ g('a1Copy').onclick=async()=>{const txt='ACTIVITY 1 Teach It Back\nQuestions right from my head: '+g('r1').value+'\nHeld the line: '+g('r2').value+'\nTeach-back said I missed: '+g('r3').value+'\nIn my notes? '+g('r4').value+'\nRecorded tutor used (if no tool): Tutor '+'ABC'[cur]+(g('t1').value?' (held: '+g('t1').value+', verdict in notes: '+g('t2').value+')':''); g('a1Out').value=txt; g('a1Out').classList.remove('hide'); try{await navigator.clipboard.writeText(txt); g('a1Msg').textContent='Copied; paste into the form.';}catch(e){g('a1Msg').textContent='Select the text and copy it.';}};
+})();
+// slides 3 and 4: dataset, analysis, checks
+(function(){ const g=id=>document.getElementById(id);
+ const wd=d=>DAYS[(new Date(d+'T00:00:00').getDay()+6)%7];
+ const csv='date,event,member_id,year,attended\n'+ROWS.map(r=>r.join(',')).join('\n'); g('dl').href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+ function filt(day,att,yr){return ROWS.filter(r=>(!day||wd(r[0])===day)&&(att===''||(att==='blank'?r[4]==='':r[4]===att))&&(!yr||String(r[3])===yr));}
+ function table(){const rs=filt(g('fDay').value,g('fAtt').value,g('fYr').value); g('fCount').innerHTML='<b>'+rs.length+'</b> rows'; g('dtab').innerHTML='<table><tr><th>date</th><th>weekday</th><th>event</th><th>member</th><th>year</th><th>attended</th></tr>'+rs.slice(0,400).map(r=>'<tr><td>'+r[0]+'</td><td>'+wd(r[0])+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+(r[4]||'<span class="muted">(blank)</span>')+'</td></tr>').join('')+'</table>';}
+ ['fDay','fAtt','fYr'].forEach(id=>g(id).onchange=table); table();
+ function hand(){const rs=filt(g('hDay').value,g('hAtt').value,''); g('hCount').innerHTML='&rarr; <b>'+rs.length+'</b> rows match';} g('hDay').onchange=hand; g('hAtt').onchange=hand; hand();
+ g('acode').textContent=ACODE; g('asent').textContent='“'+ASENT+'”'; g('asent2').textContent='“'+ASENT+'”';
+ function chart(svg){const ymin=25,ymax=90,W=420,H=200,L=40,B=30; let s='<line x1="'+L+'" y1="10" x2="'+L+'" y2="'+(H-B)+'" stroke="#999"/><line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-10)+'" y2="'+(H-B)+'" stroke="#999"/>'; for(let v=ymin;v<=ymax;v+=15){const y=(H-B)-(v-ymin)/(ymax-ymin)*(H-B-15); s+='<text x="'+(L-6)+'" y="'+(y+4)+'" font-size="10" text-anchor="end" fill="#777">'+v+'</text><line x1="'+L+'" y1="'+y+'" x2="'+(W-10)+'" y2="'+y+'" stroke="#eee"/>';} const bw=55; DAYS.forEach((d,i)=>{const v=AC[d], x=L+20+i*72, h=Math.max(0,(v-ymin)/(ymax-ymin)*(H-B-15)), y=(H-B)-h; s+='<rect x="'+x+'" y="'+y+'" width="'+bw+'" height="'+h+'" fill="'+(d==='Tue'?'#D9822B':'#1F3A5F')+'"/><text x="'+(x+bw/2)+'" y="'+(y-4)+'" font-size="11" text-anchor="middle">'+v+'</text><text x="'+(x+bw/2)+'" y="'+(H-B+14)+'" font-size="11" text-anchor="middle">'+({Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday'}[d])+'</text>';}); s+='<text x="'+(W/2)+'" y="'+(H-4)+'" font-size="10" text-anchor="middle" fill="#777">Attendance by weekday (recorded analysis)</text>'; svg.innerHTML=s;}
+ chart(g('achart')); chart(g('achart2'));
+ const C={
+  c1(){const a=parseInt(g('c1a').value),b=parseInt(g('c1b').value),c=g('c1c').value; if(isNaN(a)||isNaN(b)||!c)return [null,'<span class="muted">All three, please.</span>']; if(a!==300-BLANKS||b!==BLANKS)return [false,'<b style="color:var(--red)">Not those numbers.</b> The analysis says how many it used; the file has 300; the difference is the dropped rows (the blanks in “attended”: filter the table).']; if(c!=='one')return [false,'<b style="color:var(--red)">Look at which event the blank rows belong to</b> (filter: attended blank). They are not spread at random.']; return [true,'<b style="color:#1d5c1d">Yes.</b> '+BLANKS+' rows dropped, all from Film night (Thursdays), so one day lost a third of its rows before anything was counted. “dropna()” is silent; the count check is not.'];},
+  c2(){const a=parseInt(g('c2a').value),b=parseInt(g('c2b').value),c=g('c2c').value; if(isNaN(a)||isNaN(b)||!c)return [null,'<span class="muted">All three, please.</span>']; if(a!==TA.Tue)return [false,'<b style="color:var(--red)">Tuesday attendance by hand is not '+a+'.</b> Filter weekday Tue and attended yes; count the rows (the counter above does it).']; if(b!==AC.Tue)return [false,'<b style="color:var(--red)">Read the Tuesday bar:</b> '+AC.Tue+'.']; if(c!=='signups')return [false,'<b style="color:var(--red)">'+TA.Tue+' by hand against '+AC.Tue+' on the chart:</b> the code counted rows per weekday (groupby size), never looking at the “attended” column. Sign-ups, not attendance.']; return [true,'<b style="color:#1d5c1d">Yes.</b> '+TA.Tue+' attended against '+AC.Tue+' plotted: the code counted sign-up rows and the question asked for attendance. By attendance the busiest day is Monday ('+TA.Mon+'), then Wednesday ('+TA.Wed+'). Correct code, wrong question; only the hand number catches it.'];},
+  c3(){const a=parseInt(g('c3a').value),b=g('c3b').value; if(isNaN(a)||b==='')return [null,'<span class="muted">Both, please.</span>']; if(a!==25)return [false,'<b style="color:var(--red)">Read the lowest tick on the y-axis.</b> It is not zero; a bar chart that does not start at zero exaggerates every gap.']; if(!HONEST[+b][1])return [false,'<b style="color:var(--red)">Not that sentence:</b> it either keeps the wrong count, keeps the adverb, or throws the finding away. The honest one names both counts and what was excluded.']; return [true,'<b style="color:#1d5c1d">Yes.</b> Axis from 25, “clearly” and “well ahead” for a gap the data does not support once attendance is counted, and a recommendation (drop Thursday and Friday) built on all three faults.'];}
+ };
+ function run(k,mid){const [ok,msg]=C[k](); g(mid).innerHTML=msg; g(mid).parentElement.classList.toggle('done',ok===true); return ok===true;}
+ g('c1k').onclick=()=>run('c1','c1m'); g('c2k').onclick=()=>run('c2','c2m'); g('c3k').onclick=()=>run('c3','c3m');
+ g('cAll').onclick=()=>{let n=0; if(run('c1','c1m'))n++; if(run('c2','c2m'))n++; if(run('c3','c3m'))n++; g('cOut').textContent=n+' of 3 checks passed.';};
+ g('a2Copy').onclick=async()=>{const txt='ACTIVITY 2 Check the Chart\nCheck 1 (count): used '+g('c1a').value+', dropped '+g('c1b').value+', dropped rows '+g('c1c').value+'\nCheck 2 (one number): Tuesday attendance by hand '+g('c2a').value+' vs chart '+g('c2b').value+'; it counted '+g('c2c').value+'\nCheck 3 (axes/sentence): y-axis starts at '+g('c3a').value+'; honest sentence option '+g('c3b').value+'\nMy honest sentence: '+g('hon').value; g('a2Out').value=txt; g('a2Out').classList.remove('hide'); try{await navigator.clipboard.writeText(txt); g('a2Msg').textContent='Copied; paste into the form.';}catch(e){g('a2Msg').textContent='Select the text and copy it.';}};
+})();
+
+</script>
+</body></html>
